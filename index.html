@@ -23,7 +23,8 @@
 <meta name="twitter:image" content="https://suncity.com.bd/og-image.jpg">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script type="application/ld+json">
+<link rel="manifest" href="manifest.json">
+  <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -747,6 +748,12 @@ function Settings({ t, lang, setLang, wa }) {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App} />`);
-</script><script src="install-strip.js" defer></script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+    </script>
+<script src="install-strip.js" defer></script>
 </body>
 </html>
+
