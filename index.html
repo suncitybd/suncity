@@ -24,6 +24,15 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
+  <!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-M8Z0XSNMRN"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+var isApp = (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) ? 'app' : 'website';
+gtag('config', 'G-M8Z0XSNMRN', { 'app_or_web': isApp });
+</script>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
