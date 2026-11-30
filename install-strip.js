@@ -1,4 +1,4 @@
-/* Suncity install strip (v2)
+/* Suncity install strip (v2.1: the button always says Install, one tap installs)
    - shows a small "Get the Suncity app" bar on phones until the app is installed
    - the x button hides it for the current visit only; it comes back on the next visit and again after a login
    - it never shows inside the installed app, and never again once the app was installed
@@ -101,13 +101,13 @@
   function render() {
     if (!visible) return;
     lastLang = bn();
-    var ready = !!window.__bip;
     strip.innerHTML = '<img src="icon-192.png" alt=""><div class="itx"><b></b><span></span></div><button class="ibtn"></button><button class="ix" aria-label="Close">×</button>';
     strip.querySelector('b').textContent = T('Get the Suncity app', 'সানসিটি অ্যাপ নিন');
     strip.querySelector('span').textContent = T('Opens full screen from your home screen', 'হোম স্ক্রিন থেকে ফুল স্ক্রিনে খোলে');
     var btn = strip.querySelector('.ibtn');
-    btn.textContent = ready ? T('Install', 'ইনস্টল') : T('How?', 'কীভাবে?');
-    btn.addEventListener('click', ready ? install : openHow);
+    btn.textContent = T('Install', 'ইনস্টল');
+    // one tap: install straight away when the browser allows it, otherwise show the short steps
+    btn.addEventListener('click', function () { if (window.__bip) install(); else openHow(); });
     // the x hides the bar for this visit only
     strip.querySelector('.ix').addEventListener('click', function () { ssSet(CLOSED, '1'); remove(); });
   }
