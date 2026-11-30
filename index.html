@@ -24,16 +24,18 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-  <!-- Google Analytics -->
+
+<!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-M8Z0XSNMRN"></script>
 <script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-var isApp = (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) ? 'app' : 'website';
-gtag('config', 'G-M8Z0XSNMRN', { 'app_or_web': isApp });
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  var isApp = (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) ? 'app' : 'website';
+  gtag('config', 'G-M8Z0XSNMRN', { 'app_or_web': isApp });
 </script>
-  <script type="application/ld+json">
+
+<script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -620,7 +622,13 @@ function CartView({ t, lines, sub, fee, add, dec, pname, cust, user, go, clear, 
 
   async function place() {
     setErr(''); setBusy(true);
-    const { data, error } = await sb.rpc('place_order', { p_name: name, p_phone: phone, p_address: addr, p_items: lines.map((l) => ({ id: l.id, qty: l.qty })) });
+    const { data, error } = await sb.rpc('place_order', { 
+      p_name: name, 
+      p_phone: phone, 
+      p_address: addr, 
+      p_items: lines.map((l) => ({ id: l.id, qty: l.qty })), 
+      p_source: (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) ? 'app' : 'web' 
+    });
     setBusy(false);
     if (error) return setErr(error.message);
     if (coupon) { try { await sb.rpc('use_coupon', { p_code: coupon.code }); } catch (e) {} setCoupon(null); }
@@ -757,13 +765,12 @@ function Settings({ t, lang, setLang, wa }) {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${App} />`);
-  </script>
+</script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js');
 }
-    </script>
+</script>
 <script src="install-strip.js" defer></script>
 </body>
 </html>
-
