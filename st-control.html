@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ST Control</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#0f1b2d;--mute:#6b7685;--line:#e6e9ee;--sun:#ff7a1a;--ok:#12805c;--bad:#c62828;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0b121d;--card:#142033;--ink:#f1f4f8;--mute:#93a0b3;--line:#22324a;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI","Noto Sans Bengali",sans-serif;display:flex;justify-content:center}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+#app{width:100%;max-width:560px;min-height:100vh;padding:env(safe-area-inset-top,0) 0 calc(80px + env(safe-area-inset-bottom,0))}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+.logo{font-size:22px;font-weight:800;letter-spacing:-.03em}.logo i{font-style:normal;color:var(--sun)}
+.wrap{padding:0 16px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.r{display:flex;align-items:center;gap:12px}.sp{justify-content:space-between}
+.th{width:56px;height:56px;border-radius:12px;background:var(--bg);object-fit:contain;flex:none;display:grid;place-items:center;color:var(--mute);font-size:12px}
+.mute{color:var(--mute);font-size:13px}
+.btn{background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-weight:700}
+.btn.sun{background:var(--sun);color:#fff}.btn.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn.bad{color:var(--bad)}
+input,select{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px}
+textarea{width:100%;min-height:100px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;resize:vertical;line-height:1.5}
+input[type=checkbox]{width:22px;height:22px}input[type=file]{height:auto;padding:10px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}
+label.cb{flex-direction:row;align-items:center;gap:10px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:var(--card);border-top:1px solid var(--line);display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0))}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;padding:10px 18px;color:var(--mute);font-weight:600;position:relative;white-space:nowrap}
+nav button.on{color:var(--sun)}
+.b{position:absolute;top:2px;right:2px;background:var(--sun);color:#fff;border-radius:9px;font-size:11px;min-width:18px;padding:0 5px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.panel{background:var(--card);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0));max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.login{padding:20vh 20px 0;display:flex;flex-direction:column;gap:12px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;z-index:10;max-width:90%}
+.st{height:38px;width:auto;font-weight:700}
+.src{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;background:#EAF4FF;color:#1B5FC7;margin-left:6px;vertical-align:middle}.src.app{background:#E7F7EF;color:#0C6A3D}.src.web{background:#EAF4FF;color:#1B5FC7}.src.old{background:#F1F4F8;color:#6b7685}
+</style>
+<link rel="preconnect" href="https://roncolxqicnreydvregs.supabase.co" crossorigin>
+</head>
+<body>
+<div id="app"></div>
+<script>
+function __main(){function tf(u,o){o=o||{};var m=(o.method||"GET").toUpperCase();function go(){var c=new AbortController(),t=setTimeout(function(){c.abort()},15000);return fetch(u,Object.assign({},o,{signal:c.signal})).finally(function(){clearTimeout(t)})}return go().catch(function(e){return m=="GET"?go():Promise.reject(e)})}
+
+var S=supabase.createClient("https://roncolxqicnreydvregs.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvbmNvbHhxaWNucmV5ZHZyZWdzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwMzcyMDAsImV4cCI6MjEwODYxMzIwMH0.5qZDlhBDAY4uCZTzK9FaTUTPXW-zJJ3I24_GpuiwiNk",{global:{fetch:tf},auth:{storageKey:"suncity-staff-control"}});
+var $=function(i){return document.getElementById(i)},app=$("app"),tab="orders",cats=[],newCount=0,oq="",olim=50,ch=null,hasPermission=false;
+var STAT=["new","confirmed","packed","on_the_way","delivered","cancelled"];
+var T={
+ products:{label:"Products",img:"image_url",order:["created_at",false],title:function(r){return r.name},sub:function(r){return "৳"+r.price+", "+(r.category||"no category")+", stock "+r.stock+(r.active?"":", hidden")+(r.from_main?", from main stock":"")},
+  f:[["name","Name","text"],["name_bn","Name in Bangla (optional)","text"],["description","Description (English)","textarea"],["description_bn","Description (বাংলা)","textarea"],["category","Category","cat"],["price","Price (৳)","number"],["old_price","Old price (৳)","number"],["stock","Stock (in pieces for medicines)","number"],["variants","Pack sizes","variants"],["image_url","Main photo (1000 x 1000, square)","file"],["gallery_images","Additional product photos (1000 x 1000, square)","multi"],["active","Show in shop","bool"]]},
+ banners:{label:"Banners",img:"image_url",order:["sort",true],title:function(r){return r.title},sub:function(r){return r.subtitle||""},
+  f:[["title","Title","text"],["subtitle","Subtitle","text"],["button_text","Button text","text"],["title_bn","Title in Bangla (optional)","text"],["subtitle_bn","Subtitle in Bangla (optional)","text"],["button_bn","Button text in Bangla (optional)","text"],["image_url","Photo (1400 x 600, wide 7:3, optional)","file"],["sort","Position","number"],["active","Show in shop","bool"]]},
+ categories:{label:"Categories",img:"icon_url",order:["sort",true],title:function(r){return r.name},sub:function(r){return "Position "+r.sort},
+  f:[["name","Name","text"],["name_bn","Name in Bangla (optional)","text"],["icon_url","Icon (500 x 500, square)","file"],["sort","Position","number"]]}
+};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(m){var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+
+function loginView(msg){
+ app.innerHTML='<div class="login"><div class="logo">ST <i>Control</i></div><p class="mute">Sign in with your staff email.</p><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button class="btn sun" id="go">Sign in</button><p class="mute" style="color:var(--bad)">'+esc(msg||"")+'</p></div>';
+ $("go").onclick=async function(){
+  var r=await S.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+  if(r.error)return loginView(r.error.message);
+  boot()}}
+
+async function boot(){
+ var s=(await S.auth.getSession()).data.session;if(!s)return loginView();
+ var st=await S.from("staff").select("role").maybeSingle();
+ if(!st.data||["control","admin"].indexOf(st.data.role)<0){await S.auth.signOut();return loginView("This account cannot use ST Control. Use your own app.")}
+ // চেক করা হচ্ছে পারমিশন আছে কি না
+ var perm=await S.from("settings").select("value").eq("key","allow_product_add").maybeSingle();
+ hasPermission = (perm.data && perm.data.value === 'true');
+ 
+ shell()}
+
+function shell(){
+ app.innerHTML='<div class="top"><div class="logo">ST <i>Control</i></div><button class="btn ghost" id="out">Sign out</button></div><div class="wrap" id="main"></div><nav id="nav"></nav>';
+ $("out").onclick=async function(){S.removeAllChannels();ch=null;await S.auth.signOut();loginView()};
+ if(!ch)ch=S.channel("orders-live").on("postgres_changes",{event:"INSERT",schema:"public",table:"orders"},function(p){beep();toast("New order ST-"+p.new.order_no);if(tab=="orders")show("orders")}).on("postgres_changes",{event:"UPDATE",schema:"public",table:"orders"},function(p){if(p.new&&p.new.status=="returning"){beep();toast("Parcel returning to the office: ST-"+p.new.order_no)}if(tab=="orders")show("orders")}).on("postgres_changes",{event:"INSERT",schema:"public",table:"prescriptions"},function(){beep();toast("New prescription received");if(tab=="rx")show("rx")}).subscribe();
+ show(tab)}
+function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.2;o.start();setTimeout(function(){o.stop();a.close()},400)}catch(e){}}
+async function show(t){
+ tab=t;var keys=["orders","returns","rx","products","banners","categories","offers"];
+ var rs=await Promise.all([S.from("orders").select("id",{count:"exact",head:true}).eq("status","new"),S.from("categories").select("name").order("sort"),S.rpc("my_returns"),S.from("prescriptions").select("id",{count:"exact",head:true}).eq("status","pending")]);newCount=rs[0].count||0;var rxCount=rs[3].count||0;var retCount=(rs[2].data||[]).filter(function(x){return x.status=="with_rider"}).length;cats=(rs[1].data||[]).map(function(x){return x.name});
+ var nsl=$("nav").scrollLeft;$("nav").innerHTML=keys.map(function(k){return '<button data-t="'+k+'" class="'+(k==t?"on":"")+'">'+(k=="orders"?"Orders":k=="returns"?"Returns":k=="rx"?"Rx":k=="offers"?"Offers":T[k].label)+(k=="orders"&&newCount?'<span class="b">'+newCount+'</span>':"")+(k=="returns"&&retCount?'<span class="b">'+retCount+'</span>':"")+(k=="rx"&&rxCount?'<span class="b">'+rxCount+'</span>':"")+'</button>'}).join("");
+ [].forEach.call($("nav").children,function(b){b.onclick=function(){show(b.dataset.t)}});$("nav").scrollLeft=nsl;var onb=$("nav").querySelector(".on");if(onb&&onb.scrollIntoView)onb.scrollIntoView({inline:"nearest",block:"nearest"});
+ 
+ t=="orders"?orders():t=="returns"?returnsTab():t=="rx"?rxTab():t=="offers"?offersTab():list()}
+
+var REASONS=[["customer_phone","Customer asked by phone"],["customer_sms","Customer asked by SMS"],["refused_at_door","Customer refused at the door"],["unreachable","Could not reach the customer"],["wrong_address","Wrong address"],["other","Other (write the reason)"]];
+var RL={};REASONS.forEach(function(r){RL[r[0]]=r[1]});
+var sf="all",CAN={},ORDS=[],CFGI=null;
+var FILT=[["all","All",null],["new","New",["new"]],["confirmed","Confirmed",["confirmed"]],["pack","Packing",["assigned_to_packer","packed"]],["rider","With rider",["assigned_to_rider","on_the_way"]],["returning","Returning",["returning"]],["delivered","Delivered",["delivered"]],["cancelled","Cancelled",["cancelled"]]];
+async function getCfg(){if(CFGI)return CFGI;var r=await S.from("settings").select("*"),c={};(r.data||[]).forEach(function(x){c[x.key]=x.value});CFGI=c;return c}
+var INVCSS="#inv{position:fixed;inset:0;background:#f2f2f2;color:#111;overflow:auto;z-index:999;font:14px/1.5 system-ui,-apple-system,'Segoe UI','Noto Sans Bengali',sans-serif}.invbar{position:sticky;top:0;display:flex;gap:10px;padding:10px 16px;background:#111;justify-content:flex-end}.invbar button{padding:9px 16px;border:0;border-radius:8px;font:inherit;font-weight:700;background:#ff7a1a;color:#fff;cursor:pointer}.invbar button:last-child{background:#fff;color:#111}.invpage{background:#fff;max-width:780px;margin:16px auto;padding:28px;box-shadow:0 1px 6px rgba(0,0,0,.12)}.invhead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:14px}.invlogo{font-size:30px;font-weight:800;letter-spacing:-.04em}.invlogo i{font-style:normal;color:#ff7a1a}.invmeta{text-align:right}.invcols{display:flex;gap:24px;justify-content:space-between;padding:16px 0}.invcols>div{flex:1}.invshop{text-align:right}.invlbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#777;margin-bottom:4px}.invt{width:100%;border-collapse:collapse;margin-top:4px}.invt th,.invt td{padding:8px 6px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}.invt th{font-size:12px;text-transform:uppercase;color:#555;border-bottom:2px solid #111}.invt .n{text-align:right;white-space:nowrap}.invt .rt td{color:#b00020}.invtot{margin:14px 0 0 auto;max-width:320px}.invtot>div{display:flex;justify-content:space-between;padding:4px 0}.invtot .g{border-top:2px solid #111;margin-top:6px;padding-top:8px;font-size:18px;font-weight:800}.invfoot{margin-top:22px;padding-top:12px;border-top:1px solid #ddd;color:#555;font-size:13px}@media print{body>*:not(#inv){display:none!important}#inv{position:static;background:#fff;overflow:visible}.invbar{display:none!important}.invpage{box-shadow:none;margin:0;max-width:none;padding:0}@page{size:A4;margin:14mm}}";
+function invHTML(o,c){
+ c=c||{};var fee=+o.delivery_fee||0,sub=0,its=o.items||[],rets=o.returns||[],rv=+o.return_amount||0;
+ its.forEach(function(i){sub+=i.price*i.qty});
+ var d=function(x){return new Date(x).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})};
+ var rows=its.map(function(i,k){return '<tr><td>'+(k+1)+'</td><td>'+esc(i.name)+'</td><td class="n">'+i.qty+'</td><td class="n">৳'+i.price+'</td><td class="n">৳'+(i.price*i.qty)+'</td></tr>'}).join("")+rets.map(function(i){return '<tr class="rt"><td></td><td>Returned: '+esc(i.name)+'</td><td class="n">'+i.qty+'</td><td class="n">−৳'+i.price+'</td><td class="n">−৳'+(i.price*i.qty)+'</td></tr>'}).join("");
+ return '<div class="invpage"><div class="invhead"><div class="invlogo">sun<i>city</i></div><div class="invmeta"><b style="font-size:20px">INVOICE</b><br>ST-'+o.order_no+'<br>'+d(o.created_at)+'</div></div>'+
+ '<div class="invcols"><div><div class="invlbl">Billed to</div><b>'+esc(o.name)+'</b><br>'+esc(o.phone)+'<br>'+esc(o.address)+'</div><div class="invshop"><div class="invlbl">From</div><b>'+esc(c.shop_name||"Suncity")+'</b><br>'+esc(c.shop_line||"Online shop")+'<br>'+esc(c.pay_label||"Bkash/Nagad send money")+'<br><b>'+esc(c.pay_number||"")+'</b></div></div>'+
+ '<table class="invt"><thead><tr><th>#</th><th>Product</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Total</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+ '<div class="invtot"><div><span>Subtotal</span><span>৳'+sub+'</span></div>'+((+o.spin_discount)>0?'<div><span>Spin discount</span><span>−৳'+(+o.spin_discount)+'</span></div>':'')+((+o.wallet_used)>0?'<div><span>Wallet (refer bonus)</span><span>−৳'+(+o.wallet_used)+'</span></div>':'')+'<div><span>Delivery</span><span>'+(fee?"৳"+fee:"Free")+'</span></div>'+(rv?'<div><span>Returned items</span><span>−৳'+rv+'</span></div>':'')+'<div class="g"><span>Total to pay</span><span>৳'+(o.total-rv)+'</span></div></div>'+
+ '<div class="invfoot">Payment: Cash on delivery'+(o.delivered_at?' | Delivered '+d(o.delivered_at):'')+'<br>Thank you for shopping with '+esc(c.shop_name||"Suncity")+'.</div></div>'}
+function openInvoice(o,c){
+ if(!document.getElementById("invcss")){var st=document.createElement("style");st.id="invcss";st.textContent=INVCSS;document.head.appendChild(st)}
+ var el=document.createElement("div");el.id="inv";
+ el.innerHTML='<div class="invbar"><button id="invp">Print / Save PDF</button><button id="invx">Close</button></div>'+invHTML(o,c);
+ document.body.appendChild(el);
+ document.getElementById("invp").onclick=function(){window.print()};
+ document.getElementById("invx").onclick=function(){el.remove()}}
+
+function numItems(o){return (o.items||[]).map(function(i,k){return '<div class="r" style="align-items:flex-start;gap:8px;padding:5px 0;border-top:1px solid var(--line)"><span class="mute" style="min-width:22px">'+(k+1)+'.</span><span style="flex:1">'+esc(i.name)+'</span><b>× '+i.qty+'</b></div>'}).join("")}
+function act(o){
+ var d=' data-id="'+o.id+'" data-n="'+o.order_no+'"',st=o.status,lab='<b>'+esc(String(st).replace(/_/g," "))+'</b>';
+ if(st=="new")return '<div class="r"><button class="btn sun" data-a="confirmed"'+d+'>Confirm</button><button class="btn ghost bad" data-c="1"'+d+'>Cancel</button></div>';
+ if(["confirmed","assigned_to_packer","packed","assigned_to_rider","returning"].indexOf(st)>-1)return '<div class="r">'+lab+'<button class="btn ghost bad" data-c="1"'+d+'>Cancel</button></div>';
+ if(st=="on_the_way")return '<span class="mute">on the way, cancel after the parcel comes back</span>';
+ return lab}
+function cancelSheet(id,n){
+ var d=document.createElement("div");d.className="sheet";
+ d.innerHTML='<div class="panel"><b style="font-size:18px">Cancel ST-'+n+'</b><label>Reason<select id="cr">'+REASONS.map(function(r){return '<option value="'+r[0]+'">'+r[1]+'</option>'}).join("")+'</select></label><label>Note (needed for Other, optional for the rest)<input id="cn" placeholder="Write the reason"></label><p class="mute">The customer only sees Cancelled. The reason is saved for the admin. Stock goes back automatically.</p><div class="r"><button class="btn" id="cgo" style="flex:1;background:var(--bad);color:#fff">Cancel the order</button><button class="btn ghost" id="cbk">Back</button></div></div>';
+ document.body.appendChild(d);
+ d.querySelector("#cbk").onclick=function(){d.remove()};
+ d.querySelector("#cgo").onclick=async function(){this.disabled=true;var r=await S.rpc("cancel_order",{p_order:id,p_reason:d.querySelector("#cr").value,p_note:d.querySelector("#cn").value});if(r.error){toast(r.error.message);this.disabled=false;return}d.remove();toast("Order cancelled");show(tab)}}
+async function orders(){
+ var qb=S.from("orders").select("*").order("created_at",{ascending:false}).limit(olim);
+ var fl=FILT.filter(function(x){return x[0]==sf})[0];if(fl&&fl[2])qb=qb.in("status",fl[2]);
+ if(oq){var dg=oq.replace(/\D/g,"");qb=(/^st/i.test(oq)||dg.length<=7)?qb.eq("order_no",+dg||0):qb.ilike("phone","%"+dg+"%")}
+ var r=await qb;
+ if(r.error)return $("main").innerHTML='<p class="mute">'+esc(r.error.message)+'</p>';
+ ORDS=r.data;CAN={};
+ var cids=r.data.filter(function(o){return o.status=="cancelled"}).map(function(o){return o.id});
+ if(cids.length){var cc=await S.from("order_cancellations").select("order_id,reason,note").in("order_id",cids);(cc.data||[]).forEach(function(c){CAN[c.order_id]=c})}
+ var chips='<div class="r" style="overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px">'+FILT.map(function(f){return '<button class="btn '+(f[0]==sf?"sun":"ghost")+'" data-f="'+f[0]+'" style="flex:none;padding:8px 14px">'+f[1]+'</button>'}).join("")+'</div>';
+ $("main").innerHTML=chips+'<input id="os" placeholder="Search order number (ST-1001) or phone, then Enter" value="'+esc(oq)+'">'+(r.data.length?"":'<p class="mute">'+(oq?"No matching orders.":"No orders here.")+'</p>')+r.data.map(function(o){
+  var rv=+o.return_amount||0,cn=CAN[o.id];
+  return '<div class="card"><div class="r sp"><span><b style="color:var(--sun)">ST-'+o.order_no+'</b><span class="src '+(o.source==='app'?'app':o.source==='web'?'web':'old')+'">'+(o.source==='app'?'📱 App':o.source==='web'?'🌐 Web':'— Old')+'</span></span><b>৳'+(o.total-rv)+(rv?' <small class="mute">(was ৳'+o.total+')</small>':'')+'</b></div><b>'+esc(o.name)+'</b><div class="mute">'+esc(o.phone)+(o.address?", "+esc(o.address):"")+'</div>'+numItems(o)+(o.delivery_fee>0?'<div class="mute">Delivery ৳'+o.delivery_fee+' included in total</div>':'')+
+   (rv?'<div style="color:var(--bad)">Returned by customer: '+o.returns.map(function(x){return esc(x.name)+' × '+x.qty}).join(", ")+'</div>':'')+
+   (cn?'<div style="color:var(--bad)"><b>Reason:</b> '+esc(RL[cn.reason]||cn.reason)+(cn.note?' | '+esc(cn.note):'')+'</div>':'')+
+   '<div class="r sp"><span class="mute">'+new Date(o.created_at).toLocaleString()+'</span>'+act(o)+'</div><button class="btn ghost" data-inv="'+o.id+'">Invoice</button></div>'}).join("");
+ if(r.data.length>=olim){var lm=document.createElement("button");lm.className="btn ghost";lm.textContent="Load more";lm.onclick=function(){olim+=50;orders()};$("main").appendChild(lm)}
+ $("os").onkeydown=function(e){if(e.key=="Enter"){oq=this.value.trim();olim=50;orders()}};
+ [].forEach.call(document.querySelectorAll("[data-f]"),function(b){b.onclick=function(){sf=b.dataset.f;olim=50;orders()}});
+ [].forEach.call(document.querySelectorAll("[data-a]"),function(b){b.onclick=async function(){if(!confirm("Confirm order ST-"+b.dataset.n+"?"))return;var x=await S.rpc("advance_order",{p_order:b.dataset.id,p_status:"confirmed",p_rider:null,p_packer:null});if(x.error)return toast(x.error.message);toast("Confirmed, the manager will give it to a packer");show("orders")}});
+ [].forEach.call(document.querySelectorAll("[data-c]"),function(b){b.onclick=function(){cancelSheet(b.dataset.id,b.dataset.n)}});
+ [].forEach.call(document.querySelectorAll("[data-inv]"),function(b){b.onclick=async function(){var o=ORDS.filter(function(x){return x.id==b.dataset.inv})[0];openInvoice(o,await getCfg())}})}
+async function returnsTab(){
+ var r=await S.rpc("my_returns");if(r.error)return $("main").innerHTML='<p class="mute">'+esc(r.error.message)+'</p>';
+ var held=r.data.filter(function(x){return x.status=="with_rider"}),done=r.data.filter(function(x){return x.status!="with_rider"}),by={};
+ held.forEach(function(x){(by[x.rider_id]=by[x.rider_id]||{n:x.rider_name||"Rider",l:[]}).l.push(x)});
+ var h='<b>Items held by riders ('+held.length+')</b>'+(held.length?"":'<p class="mute">No rider is holding any returned item.</p>');
+ Object.keys(by).forEach(function(k){var g=by[k],v=0;g.l.forEach(function(x){v+=x.qty*x.unit_price});
+  h+='<div class="card"><div class="r sp"><b>'+esc(g.n)+'</b><b>৳'+v+'</b></div>'+g.l.map(function(x){return '<div class="r sp" style="border-top:1px solid var(--line);padding:6px 0"><span style="flex:1">'+esc(x.name)+' × '+x.qty+'<br><small class="mute">ST-'+x.order_no+', '+Math.max(0,Math.floor((Date.now()-new Date(x.created_at))/86400000))+' day(s) ago</small></span><select data-rc="'+x.id+'" style="width:auto;height:38px"><option value="good">Good</option><option value="damaged">Damaged</option></select><button class="btn sun" data-rv="'+x.id+'" style="padding:9px 14px">Receive</button></div>'}).join("")+'<button class="btn ghost" data-all="'+k+'">Receive all as good</button></div>'});
+ h+=(done.length?'<b>Received in the last 7 days</b>'+done.slice(0,30).map(function(x){return '<div class="card"><div class="r sp"><span>'+esc(x.name)+' × '+x.qty+'</span><b style="color:'+(x.status=="received_good"?"var(--ok)":"var(--bad)")+'">'+(x.status=="received_good"?"good, back in stock":"damaged")+'</b></div><span class="mute">ST-'+x.order_no+', '+esc(x.rider_name||"")+'</span></div>'}).join(""):"");
+ $("main").innerHTML=h;
+ var recv=async function(ids,cond){var x=await S.rpc("receive_returns",{p_ids:ids,p_condition:cond});if(x.error)return toast(x.error.message);toast("Received "+x.data+" item line(s)");show("returns")};
+ [].forEach.call(document.querySelectorAll("[data-rv]"),function(b){b.onclick=function(){var s=document.querySelector('[data-rc="'+b.dataset.rv+'"]');recv([b.dataset.rv],s.value)}});
+ [].forEach.call(document.querySelectorAll("[data-all]"),function(b){b.onclick=function(){if(!confirm("Receive everything this rider holds as good? Stock will be added."))return;recv(by[b.dataset.all].l.map(function(x){return x.id}),"good")}})}
+
+
+var OFR=null;
+async function offersTab(){
+ var r=await S.from("settings").select("value").eq("key","spin_offer").maybeSingle();
+ if(r.error)return $("main").innerHTML='<p class="mute">'+esc(r.error.message)+'</p>';
+ var o=null;try{var v=r.data&&r.data.value;o=typeof v=="string"?JSON.parse(v):v}catch(e){}
+ OFR=(o&&o.slices&&o.slices.length)?o:{id:"",active:false,title:"Spin & Win",title_bn:"স্পিন করুন, জিতুন",slices:[{label:"10% OFF",pct:10,chance:30},{label:"5% OFF",pct:5,chance:40},{label:"Try again",pct:0,chance:30}]};
+ var fr=await S.from("settings").select("value").eq("key","flash_sale").maybeSingle();
+ var fo=null;try{var fv=fr.data&&fr.data.value;fo=typeof fv=="string"?JSON.parse(fv):fv}catch(e){}
+ FL=(fo&&fo.items)?fo:{active:false,title:"Flash Sale",title_bn:"ফ্ল্যাশ সেল",ends_at:"",items:[]};
+ var pr=await S.from("products").select("id,name,price").eq("active",true).order("name");FLP=pr.data||[];
+ var mr=await S.from("settings").select("value").eq("key","medicine_page").maybeSingle();var mv=null;try{var mvv=mr.data&&mr.data.value;mv=typeof mvv=="string"?JSON.parse(mvv):mvv}catch(e){}
+ MED=Object.assign({pharmacy:"",banner_on:true,title:"",title_bn:"",text:"",text_bn:"",image_url:""},mv||{});
+ drawOffer()}
+var MED=null;
+function readMed(){if(!$("md_p")||!MED)return;MED.pharmacy=$("md_p").value.trim();MED.banner_on=$("md_on").checked;MED.title=$("md_t").value.trim();MED.title_bn=$("md_tb").value.trim();MED.text=$("md_x").value.trim();MED.text_bn=$("md_xb").value.trim()}
+function drawMed(){
+ var el=$("medbox");if(!el||!MED)return;var m=MED;
+ el.innerHTML='<div class="card"><b style="font-size:17px">💊 Medicine page</b><p class="mute">Set once. Customers see this on the Medicine category page. No need to write it for every medicine.</p>'
+ +'<label>Pharmacy name (shown instead of "Categories")<input id="md_p" maxlength="80" placeholder="Pharmacy name" value="'+esc(m.pharmacy)+'"></label>'
+ +'<label class="cb"><input type="checkbox" id="md_on"'+(m.banner_on?" checked":"")+'>Show Medicine banner</label>'
+ +'<label>Banner title (English)<input id="md_t" maxlength="80" placeholder="Medicine Offer" value="'+esc(m.title)+'"></label>'
+ +'<label>Banner title (বাংলা)<input id="md_tb" maxlength="80" placeholder="ঔষধ অফার" value="'+esc(m.title_bn)+'"></label>'
+ +'<label>Banner text (English)<input id="md_x" maxlength="160" placeholder="Flat 25% OFF on your first order. Use code: HEALTH25" value="'+esc(m.text)+'"></label>'
+ +'<label>Banner text (বাংলা)<input id="md_xb" maxlength="160" placeholder="প্রথম অর্ডারে ২৫% ছাড়। ব্যবহার করুন: HEALTH25" value="'+esc(m.text_bn)+'"></label>'
+ +'<small class="mute">Leave title and text empty to keep the default blue banner text. A photo replaces the blue banner (best size 1400 x 600).</small>'
+ +(m.image_url?'<img src="'+esc(m.image_url)+'" style="width:100%;border-radius:12px;margin-top:8px;background:#fff" alt="">':"")
+ +'<div class="r" style="margin-top:8px"><button class="btn ghost" id="md_img" type="button">'+(m.image_url?"Change banner photo":"Add banner photo (optional)")+'</button>'+(m.image_url?'<button class="btn ghost bad" id="md_imx" type="button">Remove photo</button>':"")+'</div>'
+ +'<input type="file" id="md_f" accept="image/*" style="display:none">'
+ +'<button class="btn sun" id="md_save" style="margin-top:10px">Save Medicine page</button></div>';
+ $("md_img").onclick=function(){$("md_f").click()};
+ $("md_f").onchange=async function(){var f=this.files&&this.files[0];if(!f)return;readMed();var b=$("md_img");b.disabled=true;b.textContent="Uploading…";
+  try{MED.image_url=await upload(f);toast("Photo added. Press Save to publish.")}catch(e){toast(e.message||"Upload failed")}
+  drawMed()};
+ if($("md_imx"))$("md_imx").onclick=function(){readMed();MED.image_url="";drawMed()};
+ $("md_save").onclick=async function(){readMed();var btn=this;btn.disabled=true;btn.textContent="Saving…";
+  var w=await S.from("settings").upsert({key:"medicine_page",value:JSON.stringify(MED)},{onConflict:"key"});
+  btn.disabled=false;btn.textContent="Save Medicine page";
+  if(w.error)return toast(w.error.message);
+  toast("Medicine page saved")}}
+
+var FL=null,FLP=[];
+function pad2(n){return(n<10?"0":"")+n}
+function localDT(iso){var d=new Date(iso);if(isNaN(d))return"";return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())+"T"+pad2(d.getHours())+":"+pad2(d.getMinutes())}
+function readFlash(){
+ var f=FL;f.title=$("fl_t").value.trim();f.title_bn=$("fl_tb").value.trim();f.active=$("fl_a").checked;
+ var e=$("fl_e").value;f.ends_at=e?new Date(e).toISOString():"";
+ f.items=f.items.map(function(x,i){return{id:x.id,price:+$("fl_i"+i).value||0}})}
+function drawFlash(){
+ var f=FL,el=$("flashbox");if(!el)return;
+ var byId={};FLP.forEach(function(p){byId[p.id]=p});
+ el.innerHTML='<div class="card"><b style="font-size:17px">⚡ Flash Sale</b><p class="mute">Pick products and a sale price. Customers see the sale price with a countdown until the end time. When the time is over the sale stops by itself.</p>'
+ +'<label class="cb"><input type="checkbox" id="fl_a"'+(f.active?" checked":"")+'>Flash Sale is ON</label>'
+ +'<label>Title (English)<input id="fl_t" value="'+esc(f.title)+'"></label><label>Title (বাংলা)<input id="fl_tb" value="'+esc(f.title_bn)+'"></label>'
+ +'<label>Ends at<input type="datetime-local" id="fl_e" value="'+localDT(f.ends_at)+'"></label></div>'
+ +'<div class="card"><b>Products on sale</b>'+(f.items.length?f.items.map(function(x,i){var p=byId[x.id];
+  return '<div class="card" style="background:var(--bg)"><div class="r sp"><b>'+esc(p?p.name:"(removed product)")+'</b><button class="btn ghost bad" data-fr="'+i+'">Remove</button></div>'
+  +'<label>Sale price (normal ৳'+(p?p.price:"?")+')<input id="fl_i'+i+'" type="number" min="1" value="'+esc(x.price)+'"></label></div>'}).join(""):'<p class="mute">No products yet.</p>')
+ +'<div class="r"><select id="fl_p" style="flex:1">'+FLP.filter(function(p){return!f.items.some(function(x){return x.id==p.id})}).map(function(p){return'<option value="'+esc(p.id)+'">'+esc(p.name)+' (৳'+p.price+')</option>'}).join("")+'</select><input id="fl_pp" type="number" min="1" placeholder="Sale ৳" style="width:100px"></div>'
+ +'<button class="btn ghost" id="fl_add">Add product</button></div>'
+ +'<div class="card"><button class="btn sun" id="fl_save">Save Flash Sale</button></div>';
+ $("fl_add").onclick=function(){readFlash();var id=$("fl_p").value,pr=+$("fl_pp").value;
+  if(!id)return toast("No product to add");if(!(pr>0))return toast("Write the sale price");
+  var p=byId[id];if(p&&pr>=p.price)return toast("Sale price must be lower than ৳"+p.price);
+  f.items.push({id:id,price:pr});drawFlash()};
+ [].forEach.call(el.querySelectorAll("[data-fr]"),function(b){b.onclick=function(){readFlash();f.items.splice(+b.dataset.fr,1);drawFlash()}});
+ $("fl_save").onclick=async function(){
+  readFlash();var btn=this;
+  for(var i=0;i<f.items.length;i++){var p=byId[f.items[i].id];if(!(f.items[i].price>0))return toast("Item "+(i+1)+": write the sale price");if(p&&f.items[i].price>=p.price)return toast("Item "+(i+1)+": sale price must be lower than ৳"+p.price)}
+  if(f.active){if(!f.items.length)return toast("Add at least one product");if(!f.ends_at||new Date(f.ends_at)<=new Date())return toast("Set an end time in the future")}
+  btn.disabled=true;btn.textContent="Saving…";
+  var w=await S.from("settings").upsert({key:"flash_sale",value:JSON.stringify(f)},{onConflict:"key"});
+  btn.disabled=false;btn.textContent="Save Flash Sale";
+  if(w.error)return toast(w.error.message);
+  toast("Flash Sale saved")}}
+function readOffer(){
+ var o=OFR;o.title=$("of_t").value.trim();o.title_bn=$("of_tb").value.trim();o.active=$("of_a").checked;
+ o.slices=o.slices.map(function(x,i){return{label:$("sl_"+i).value.trim(),pct:+$("sp_"+i).value||0,chance:+$("sc_"+i).value||0}})}
+function drawOffer(){drawOffer0();drawMed()}
+function drawOffer0(){
+ if($("fl_t"))readFlash();
+ var o=OFR,tot=o.slices.reduce(function(a,x){return a+(+x.chance||0)},0)||1;
+ $("main").innerHTML='<div id="medbox"></div><div class="card"><b style="font-size:17px">Spin &amp; Win offer</b><p class="mute">Each customer can spin once per offer. The prize is a % discount on the next order. Chance numbers are relative: 30, 40, 30 means 30%, 40%, 30%. Use 0% discount for a "Try again" slice.</p>'
+ +'<label class="cb"><input type="checkbox" id="of_a"'+(o.active?" checked":"")+'>Offer is ON (shows the Spin button in Suncity)</label>'
+ +'<label>Title (English)<input id="of_t" value="'+esc(o.title)+'"></label><label>Title (বাংলা)<input id="of_tb" value="'+esc(o.title_bn)+'"></label></div>'
+ +'<div class="card"><b>Wheel slices</b>'+o.slices.map(function(x,i){
+  return '<div class="card" style="background:var(--bg)"><div class="r sp"><b>Slice '+(i+1)+' <span class="mute">(about '+Math.round((+x.chance||0)/tot*100)+'% chance)</span></b>'+(o.slices.length>2?'<button class="btn ghost bad" data-rm="'+i+'">Remove</button>':'')+'</div>'
+  +'<label>Text on the wheel<input id="sl_'+i+'" value="'+esc(x.label)+'"></label>'
+  +'<div class="r"><label style="flex:1">Discount %<input id="sp_'+i+'" type="number" min="0" max="100" value="'+esc(x.pct)+'"></label><label style="flex:1">Chance<input id="sc_'+i+'" type="number" min="0" value="'+esc(x.chance)+'"></label></div></div>'}).join("")
+ +(o.slices.length<12?'<button class="btn ghost" id="of_add">Add slice</button>':"")+'</div>'
+ +'<div class="card">'+(o.id?'<label class="cb"><input type="checkbox" id="of_new">Start a NEW offer (everyone can spin once again)</label>':'<p class="mute">First save starts the offer.</p>')+'<button class="btn sun" id="of_save">Save offer</button></div><div id="flashbox"></div>';
+ drawFlash();
+ $("of_add").onclick=function(){readOffer();o.slices.push({label:"",pct:0,chance:10});drawOffer()};
+ [].forEach.call(document.querySelectorAll("[data-rm]"),function(b){b.onclick=function(){readOffer();o.slices.splice(+b.dataset.rm,1);drawOffer()}});
+ $("of_save").onclick=async function(){
+  readOffer();var btn=this;
+  if(o.slices.length<2)return toast("Add at least 2 slices");
+  for(var i=0;i<o.slices.length;i++){var x=o.slices[i];if(!x.label)return toast("Slice "+(i+1)+": write the text");if(x.pct<0||x.pct>100)return toast("Slice "+(i+1)+": discount must be 0 to 100")}
+  if(!o.slices.some(function(x){return x.chance>0}))return toast("At least one slice needs a chance above 0");
+  var nw=$("of_new");if(!o.id||(nw&&nw.checked))o.id="o"+Date.now();
+  btn.disabled=true;btn.textContent="Saving…";
+  var w=await S.from("settings").upsert({key:"spin_offer",value:JSON.stringify(o)},{onConflict:"key"});
+  btn.disabled=false;btn.textContent="Save offer";
+  if(w.error)return toast(w.error.message);
+  toast("Offer saved");drawOffer()}}
+
+async function list(){
+ var c=T[tab],r=await S.from(tab).select("*").order(c.order[0],{ascending:c.order[1]});
+ if(r.error)return $("main").innerHTML='<p class="mute">'+esc(r.error.message)+'</p>';
+ window.rows=r.data;
+ var addBtn;
+ if(tab=="products"){
+  addBtn='<button class="btn sun" id="addm">Add from main stock</button>'+(hasPermission
+   ? '<button class="btn ghost" id="add">Add brand new product</button>'
+   : '<div class="card" style="background:#FFE9EA;color:#9B1C20"><b>Brand new products: not allowed</b><p class="mute" style="color:#9B1C20">Product Manager has not allowed you to add brand new products. You can still arrange the products he gives you with Add from main stock.</p></div>');
+ }else addBtn='<button class="btn sun" id="add">Add new</button>';
+   
+ $("main").innerHTML=addBtn+(r.data.length?"":'<p class="mute">Nothing here yet.</p>')+r.data.map(function(x,i){
+  return '<div class="card"><div class="r">'+(x[c.img]?'<img class="th" src="'+esc(x[c.img])+'" alt="">':'<div class="th">No photo</div>')+'<div style="flex:1;min-width:0"><b>'+esc(c.title(x))+'</b><div class="mute">'+esc(c.sub(x))+'</div></div><button class="btn ghost" data-e="'+i+'">Edit</button></div></div>'}).join("");
+ 
+ if($("add")) $("add").onclick=function(){form()};
+ if($("addm")) $("addm").onclick=mainPick;
+ [].forEach.call(document.querySelectorAll("[data-e]"),function(b){b.onclick=function(){form(rows[b.dataset.e])}})}
+
+async function mainPick(){
+ var r=await S.rpc("sc_offered_list");if(r.error)return toast(r.error.message);
+ var l=(r.data||[]).filter(function(x){return !x.shop_id});
+ var d=document.createElement("div");d.className="sheet";
+ d.innerHTML='<div class="panel"><b style="font-size:18px">Add from main stock</b>'+(l.length?'<p class="mute">Products the Product Manager has given you to arrange in the shop.</p><label>Product<select id="mp_s">'+l.map(function(x,i){return '<option value="'+i+'">'+esc(x.m_name)+(x.m_category?' ('+esc(x.m_category)+')':'')+'</option>'}).join("")+'</select></label><div class="r"><button class="btn sun" id="mp_go" style="flex:1">Next</button><button class="btn ghost" id="mp_x">Cancel</button></div>':'<p class="mute">Nothing waiting. The Product Manager has not given any new product to arrange.</p><button class="btn ghost" id="mp_x">Close</button>')+'</div>';
+ document.body.appendChild(d);
+ d.querySelector("#mp_x").onclick=function(){d.remove()};
+ if(l.length)d.querySelector("#mp_go").onclick=function(){var x=l[+d.querySelector("#mp_s").value];d.remove();form(null,{id:x.m_id,name:x.m_name,category:x.m_category})}}
+
+function vrow(v){v=v||{};return '<div class="r" style="gap:6px;margin-top:6px"><input class="vu" placeholder="Name (1 Strip)" value="'+esc(v.unit)+'" style="flex:2;min-width:0"><input class="vp" type="number" min="1" step="1" placeholder="Pieces" value="'+esc(v.pieces)+'" style="flex:1;min-width:0"><input class="vc" type="number" min="0" placeholder="Price ৳" value="'+esc(v.price)+'" style="flex:1;min-width:0"><button class="btn ghost bad" type="button" data-vx style="padding:8px 12px">×</button></div>'}
+function readVariants(box){var out=[];[].forEach.call(box.children,function(r){var u=r.querySelector(".vu").value.trim(),p=r.querySelector(".vp").value,c=r.querySelector(".vc").value;if(!u&&p===""&&c==="")return;if(!u)throw new Error("Write a name for every pack size (example: 1 Strip).");var pc=parseInt(p,10),pr=Number(c);if(!(pc>=1))throw new Error("Pieces must be 1 or more for "+u+".");if(c===""||!(pr>=0))throw new Error("Write the price for "+u+".");out.push({unit:u,pieces:pc,price:pr})});return out}
+
+var RXS=[],RXLAB={pending:"Waiting",billed:"Bill sent",approved:"Approved",rejected:"Rejected"};
+async function rxTab(){
+ var r=await S.rpc("rx_list",{p_limit:60});if(r.error)return $("main").innerHTML='<p class="mute">'+esc(r.error.message)+'</p>';
+ RXS=r.data||[];var open=RXS.filter(function(x){return x.status=="pending"||x.status=="billed"}),closed=RXS.filter(function(x){return x.status!="pending"&&x.status!="billed"});
+ function card(x){var b=x.bill,live=x.status=="pending"||x.status=="billed";return '<div class="card"><div class="r sp"><b>'+esc(x.name||"Customer")+'</b><span class="src'+(x.status=="approved"?" app":"")+'">'+RXLAB[x.status]+'</span></div><div class="mute">'+esc(x.phone||"")+' · '+new Date(x.created_at).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})+'</div>'+(x.note?'<p>'+esc(x.note)+'</p>':"")+(b?'<div class="mute" style="margin:6px 0">Bill ৳'+b.total+' ('+(b.items||[]).length+' item(s)), '+esc(b.status)+(b.order_no?', order ST-'+b.order_no:"")+'</div>':"")+(x.staff_note?'<div class="mute">Note: '+esc(x.staff_note)+'</div>':"")+'<div class="r" style="flex-wrap:wrap"><button class="btn ghost" data-rxv="'+x.id+'">View photo</button>'+(live?'<button class="btn sun" data-rxb="'+x.id+'">'+(x.status=="billed"?"New bill":"Make bill")+'</button><button class="btn ghost bad" data-rxr="'+x.id+'">Reject</button>':"")+'</div></div>'}
+ $("main").innerHTML='<b>Prescriptions waiting ('+open.length+')</b>'+(open.length?open.map(card).join(""):'<p class="mute">No prescription is waiting.</p>')+(closed.length?'<b>Closed</b>'+closed.map(card).join(""):"");
+ var byId=function(id){return RXS.filter(function(x){return x.id==id})[0]};
+ [].forEach.call(document.querySelectorAll("[data-rxv]"),function(b){b.onclick=function(){rxPhoto(byId(b.dataset.rxv))}});
+ [].forEach.call(document.querySelectorAll("[data-rxb]"),function(b){b.onclick=function(){billSheet(byId(b.dataset.rxb))}});
+ [].forEach.call(document.querySelectorAll("[data-rxr]"),function(b){b.onclick=async function(){var n=prompt("Message for the customer (optional). Press Cancel to stop.");if(n===null)return;var x=await S.rpc("rx_reject",{p_rx:b.dataset.rxr,p_note:n});if(x.error)return toast(x.error.message);toast("Prescription rejected");show("rx")}})}
+async function rxPhoto(x){
+ var u=await S.storage.from("prescriptions").createSignedUrl(x.image_path,900);if(u.error)return toast(u.error.message);
+ var d=document.createElement("div");d.className="sheet";d.innerHTML='<div class="panel"><b style="font-size:18px">'+esc(x.name||"Prescription")+'</b><img src="'+esc(u.data.signedUrl)+'" style="width:100%;border-radius:12px;background:#fff" alt=""><div class="r"><a class="btn ghost" href="'+esc(u.data.signedUrl)+'" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none">Open full size</a><button class="btn sun" id="rxc" style="flex:1">Close</button></div></div>';
+ document.body.appendChild(d);$("rxc").onclick=function(){d.remove()}}
+function billSheet(x){
+ var BL=[],RES=[],tm=null,d=document.createElement("div");d.className="sheet";
+ d.innerHTML='<div class="panel"><b style="font-size:18px">Draft bill for '+esc(x.name||"customer")+'</b><input id="bq" placeholder="Search medicine by name"><div id="bres"></div><b>Bill</b><div id="bl"></div><label>Note for the customer (optional)<input id="bn" maxlength="200"></label><div class="r"><button class="btn sun" id="bsend" style="flex:1">Send bill to customer</button><button class="btn ghost" id="bx">Cancel</button></div></div>';
+ document.body.appendChild(d);$("bx").onclick=function(){d.remove()};
+ function draw(){var t=0;$("bl").innerHTML=BL.length?BL.map(function(l,i){t+=l.price*l.qty;return '<div class="r sp" style="border-top:1px solid var(--line);padding:6px 0;gap:6px"><span style="flex:1;min-width:0">'+esc(l.name)+(l.unit?' ('+esc(l.unit)+')':"")+'<br><small class="mute">৳'+l.price+' each</small></span><input type="number" min="1" max="99" value="'+l.qty+'" data-bq="'+i+'" style="width:64px"><b>৳'+l.price*l.qty+'</b><button class="btn ghost bad" data-bd="'+i+'" style="padding:6px 10px">×</button></div>'}).join("")+'<div class="r sp"><b>Total</b><b>৳'+t+'</b></div>':'<p class="mute">No medicine added yet.</p>'}
+ draw();
+ $("bl").onchange=function(ev){var q=ev.target.closest("[data-bq]");if(q){var n=parseInt(q.value,10);BL[+q.dataset.bq].qty=n>=1&&n<=99?n:1;draw()}};
+ $("bl").onclick=function(ev){var b=ev.target.closest("[data-bd]");if(b){BL.splice(+b.dataset.bd,1);draw()}};
+ async function search(){var q=$("bq").value.trim();if(!q){$("bres").innerHTML="";return}
+  var r=await S.from("products").select("id,name,price,stock,variants").eq("active",true).ilike("name","%"+q.replace(/[%,]/g," ")+"%").order("name").limit(15);
+  if(r.error){$("bres").innerHTML='<p class="mute">'+esc(r.error.message)+'</p>';return}
+  RES=r.data||[];$("bres").innerHTML=RES.length?RES.map(function(p,i){var vs=Array.isArray(p.variants)?p.variants:[];return '<div class="r sp" style="border-top:1px solid var(--line);padding:6px 0;gap:6px"><span style="flex:1;min-width:0">'+esc(p.name)+'<br><small class="mute">'+(vs.length?"":"৳"+p.price+", ")+'stock '+p.stock+'</small></span>'+(vs.length?'<select data-vs="'+i+'" style="width:auto;max-width:150px">'+vs.map(function(v,j){return '<option value="'+j+'">'+esc(v.unit)+' ৳'+v.price+'</option>'}).join("")+'</select>':"")+'<button class="btn sun" data-pa="'+i+'" style="padding:8px 14px">Add</button></div>'}).join(""):'<p class="mute">No medicine found.</p>'}
+ $("bq").oninput=function(){clearTimeout(tm);tm=setTimeout(search,300)};
+ $("bres").onclick=function(ev){var b=ev.target.closest("[data-pa]");if(!b)return;var p=RES[+b.dataset.pa],vs=Array.isArray(p.variants)?p.variants:[],v=null,price=p.price,unit=null;
+  if(vs.length){var sel=document.querySelector('[data-vs="'+b.dataset.pa+'"]');v=+sel.value;price=vs[v].price;unit=vs[v].unit}
+  var ex=BL.filter(function(l){return l.id==p.id&&l.v===v})[0];if(ex)ex.qty=Math.min(99,ex.qty+1);else BL.push({id:p.id,v:v,name:p.name,unit:unit,price:price,qty:1});draw()};
+ $("bsend").onclick=async function(){if(!BL.length)return toast("Add at least one medicine");var btn=this;btn.disabled=true;btn.textContent="Sending…";
+  var r=await S.rpc("rx_create_bill",{p_rx:x.id,p_items:BL.map(function(l){return{id:l.id,qty:l.qty,v:l.v}}),p_note:$("bn").value});
+  if(r.error){toast(r.error.message);btn.disabled=false;btn.textContent="Send bill to customer";return}
+  d.remove();toast("Bill sent to the customer");show("rx")}}
+
+function form(row,mainSel){
+ var c=T[tab],d=document.createElement("div");d.className="sheet";
+ d.innerHTML='<div class="panel"><b style="font-size:18px">'+(mainSel?"Arrange from main stock":(row?"Edit ":"Add ")+esc(c.label.toLowerCase()))+'</b>'+c.f.map(function(f){
+  var k=f[0],v=row?row[k]:(mainSel?(k=="name"?mainSel.name:k=="category"?mainSel.category:null):null),h;
+  if(k=="stock"&&tab=="products"&&mainSel)h='<label>Quantity to put in the shop (taken from main stock)<input id="f_stock" type="number" min="0" step="1" value="0"></label>';
+  else if(k=="stock"&&tab=="products"&&row&&row.from_main)h='<label>Shop stock<input id="f_stock" type="number" value="'+esc(v)+'" disabled></label><div class="card" style="background:var(--bg)"><b>Send more from main stock</b><p class="mute">Shop stock of this product changes only from here. The quantity is taken from main stock.</p><div class="r"><input id="f_sendq" type="number" min="1" step="1" placeholder="Quantity" style="flex:1"><button class="btn sun" id="f_send">Send</button></div></div>';
+  else if(f[2]=="variants")h='<div class="card" style="background:var(--bg)"><b>Pack sizes (medicines)</b><small class="mute">Leave empty for normal products. Stock is counted in pieces. Example: 1 Piece = 1 pc, 1 Strip = 10 pcs, 1 Box = 100 pcs. The customer picks a size when pressing +.</small><div id="f_variants">'+(row&&Array.isArray(row.variants)?row.variants:[]).map(vrow).join("")+'</div><button class="btn ghost" type="button" id="f_vadd">+ Add pack size</button></div>';
+  else if(f[2]=="file")h='<label>'+f[1]+(v?'<img class="th" style="width:96px;height:96px" src="'+esc(v)+'" alt="">':"")+'<input type="file" accept="image/*" id="f_'+k+'"></label>';
+  else if(f[2]=="multi"){var oldImgs=row?(Array.isArray(row.images)?row.images.map(function(x){return typeof x==="string"?x:(x&& (x.url||x.image_url))}).filter(Boolean):Array.isArray(row.image_urls)?row.image_urls.filter(function(x){return typeof x==="string"}):[]):[];h='<label>'+f[1]+'<small class="mute">Select multiple photos at once. Existing photos are kept; new ones are added.</small>'+(oldImgs.length?'<div class="r" style="flex-wrap:wrap">'+oldImgs.map(function(u){return '<img class="th" style="width:64px;height:64px" src="'+esc(u)+'" alt="">' }).join("")+'</div>':'')+'<input type="file" accept="image/*" id="f_'+k+'" multiple></label>';}
+  else if(f[2]=="bool")h='<label class="cb"><input type="checkbox" id="f_'+k+'"'+(!row||v?" checked":"")+'>'+f[1]+'</label>';
+  else if(f[2]=="cat")h='<label>'+f[1]+'<select id="f_'+k+'"><option value="">None</option>'+cats.map(function(n){return '<option'+(n==v?" selected":"")+'>'+esc(n)+'</option>'}).join("")+'</select></label>';
+  else if(f[2]=="textarea")h='<label>'+f[1]+'<textarea id="f_'+k+'" rows="4">'+esc(v)+'</textarea></label>';
+  else h='<label>'+f[1]+'<input id="f_'+k+'" type="'+f[2]+'" value="'+esc(v)+'"></label>';
+  return h}).join("")+'<div class="r"><button class="btn sun" id="sv" style="flex:1">Save</button><button class="btn ghost" id="cx">Cancel</button>'+(row&&!row.from_main?'<button class="btn ghost bad" id="dl">Delete</button>':"")+'</div></div>';
+ document.body.appendChild(d);
+ $("cx").onclick=function(){d.remove()};
+ if($("f_vadd")){$("f_vadd").onclick=function(){$("f_variants").insertAdjacentHTML("beforeend",vrow({}))};$("f_variants").onclick=function(ev){var b=ev.target.closest("[data-vx]");if(b)b.parentNode.remove()}}
+ if(row&&row.from_main&&$("f_send"))$("f_send").onclick=async function(){var q=parseInt($("f_sendq").value,10);if(!(q>0))return toast("Enter the quantity");this.disabled=true;var x=await S.rpc("sc_send_stock",{p_shop:row.id,p_qty:q});if(x.error){toast(x.error.message);this.disabled=false;return}d.remove();toast("Sent. Shop stock is now "+x.data);show(tab)};
+ if(row&&!row.from_main)$("dl").onclick=async function(){if(!confirm("Delete this permanently?"))return;var x=await S.from(tab).delete().eq("id",row.id);if(x.error)return toast(x.error.message);d.remove();show(tab)};
+ $("sv").onclick=async function(){
+  var btn=this;btn.disabled=true;btn.textContent="Saving…";var o={};
+  try{
+   if(tab==="products"){
+    var galleryInput=$("f_gallery_images");
+    if(galleryInput&&galleryInput.files&&galleryInput.files.length){
+     var schemaCheck=await S.from("products").select("images").limit(1);
+     if(schemaCheck.error){
+      if(/column .*images.* does not exist|could not find the .*images.* column|schema cache/i.test(schemaCheck.error.message||""))
+       throw new Error("Supabase products table-এ images কলাম নেই। SQL Editor-এ চালান: ALTER TABLE public.products ADD COLUMN IF NOT EXISTS images JSONB DEFAULT '[]'::jsonb; তারপর NOTIFY pgrst, 'reload schema';");
+      throw schemaCheck.error;
+     }
+    }
+   }
+   for(var f of c.f){if(f[0]=="stock"&&tab=="products"&&row&&row.from_main)continue;var e=$("f_"+f[0]);
+    if(f[2]=="variants"){if(!mainSel)o.variants=readVariants(e);continue}
+    if(f[2]=="file"){if(e.files[0])o[f[0]]=await upload(e.files[0])}
+    else if(f[2]=="multi"){var previous=row?(Array.isArray(row.images)?row.images.map(function(x){return typeof x==="string"?x:(x&&(x.url||x.image_url))}).filter(Boolean):Array.isArray(row.image_urls)?row.image_urls.filter(function(x){return typeof x==="string"}):[]):[];var added=[];for(var file of Array.from(e.files||[]))added.push(await upload(file));var all=previous.concat(added);if(all.length){o.images=all;o.image_url=o.image_url||all[0]}}
+    else if(f[2]=="bool")o[f[0]]=e.checked;
+    else if(f[2]=="number")o[f[0]]=e.value===""?null:Number(e.value);
+    else o[f[0]]=e.value.trim()||null}
+   if(tab=="products"&&(!o.name||o.price==null))throw new Error("Name and price are required.");
+   if(o.stock==null&&tab=="products"&&!(row&&row.from_main))o.stock=0;
+   if(o.sort==null&&"sort" in o)o.sort=0;
+   var x=mainSel?await S.rpc("sc_arrange_product",{p_main:mainSel.id,p_qty:o.stock||0,p_row:o}):row?await S.from(tab).update(o).eq("id",row.id):await S.from(tab).insert(o);
+   if(x.error)throw x.error;
+   d.remove();toast("Saved");show(tab)
+  }catch(err){toast(err.message);btn.disabled=false;btn.textContent="Save"}}}
+
+var MAXPX={products:1000,banners:1400,categories:500};
+function shrink(file,max){return new Promise(function(ok){
+ var im=new Image();im.onload=function(){var s=Math.min(1,max/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*s)),h=Math.max(1,Math.round(im.height*s)),cv=document.createElement("canvas");cv.width=w;cv.height=h;var cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,w,h);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality="high";cx.drawImage(im,0,0,w,h);cv.toBlob(function(b){ok(b)},"image/jpeg",.92)};
+ im.onerror=function(){ok(file)};im.src=URL.createObjectURL(file)})}
+async function upload(file){
+ var b=await shrink(file,MAXPX[tab]||1000),p=tab+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,7)+".jpg";
+ var u=await S.storage.from("images").upload(p,b,{contentType:"image/jpeg",upsert:false});
+ if(u.error){
+  if(/bucket not found/i.test(u.error.message||""))throw new Error('Supabase Storage-এ "images" নামে bucket পাওয়া যায়নি।');
+  throw new Error("ছবি Storage-এ আপলোড হয়নি: "+u.error.message);
+ }
+ var publicUrl=S.storage.from("images").getPublicUrl(p).data.publicUrl;
+ if(!publicUrl)throw new Error("ছবির Public URL তৈরি হয়নি। images bucket-এর public access পরীক্ষা করুন।");
+ return publicUrl}
+boot();
+
+}
+(function(){
+ var L=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js","https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js","https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"],i=0;
+ function next(){
+  if(i>=L.length){var d=document.createElement("div");d.style.cssText="padding:40px 20px;text-align:center;font:16px system-ui;color:#888";d.innerHTML='Could not load. Check your internet and <button onclick="location.reload()" style="font:inherit;padding:6px 14px">try again</button>';document.body.prepend(d);return}
+  var s=document.createElement("script");s.src=L[i++];
+  var t=setTimeout(function(){s.onload=s.onerror=null;next()},8000);
+  s.onload=function(){clearTimeout(t);__main()};
+  s.onerror=function(){clearTimeout(t);next()};
+  document.head.appendChild(s)}
+ next()})();
+</script>
+</body>
+</html>

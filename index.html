@@ -62,11 +62,12 @@
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit;font-size:inherit}
 input,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 .app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--bg)}
-header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+header{background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
 .row{display:flex;align-items:center;gap:8px}.between{justify-content:space-between}
 .logo{font-size:22px;font-weight:800}.logo b{color:var(--orange)}
 .pill{background:rgba(255,255,255,.12);border-radius:99px;padding:6px 10px;font-size:12px;font-weight:700;color:#fff}
-.search{margin-top:10px;display:flex;align-items:center;gap:8px;background:var(--card);border-radius:99px;padding:9px 14px}
+.search-wrap{position:sticky;top:0;z-index:20;background:var(--navy);padding:0 14px 10px;margin-top:-1px}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:99px;padding:9px 14px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
 .search input{border:0;outline:0;background:transparent;width:100%}
 main{flex:1;padding:14px 14px 100px}
 .banner{border-radius:22px;padding:18px;color:#fff;min-height:150px;position:relative;overflow:hidden;background-size:cover;background-position:center}
@@ -192,6 +193,30 @@ nav button.on::after{content:'';width:5px;height:5px;border-radius:50%;backgroun
 .ftimer{margin-left:8px;background:var(--navy);color:#fff;border-radius:8px;padding:3px 8px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 .sk{background:linear-gradient(90deg,var(--line) 25%,var(--chip) 50%,var(--line) 75%);background-size:200% 100%;animation:shim 1.2s infinite;border-radius:14px}
 @keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* Medicine specific */
+.med-upload{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--navy);color:#fff;border-radius:12px;padding:10px;font-weight:700;font-size:13px;margin-top:10px;width:100%}
+.med-banner{background:linear-gradient(135deg,#0F2340,#1B5FC7);color:#fff;padding:20px;border-radius:22px;margin-bottom:16px;position:relative;overflow:hidden}
+.med-banner h2{margin:0;font-size:20px;line-height:1.1;font-weight:800;max-width:70%}
+.med-banner p{margin:6px 0 0;font-size:12px;opacity:0.9}
+.med-subtitle{font-size:12px;color:var(--muted);margin-top:2px;display:block}
+/* ===== V4: sticky search, Rx button, Medicine blue theme, bills ===== */
+header{padding-bottom:6px}
+.search-wrap{display:flex;align-items:center;gap:8px}
+.search-wrap .search{flex:1;min-width:0}
+.rx-btn{flex:none;display:flex;align-items:center;gap:5px;height:40px;padding:0 14px;border-radius:99px;background:var(--orange);color:#fff;font-size:13px;font-weight:800;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.med-theme .chip.on{background:#1B5FC7;border-color:#1B5FC7}
+.med-theme h3.sec::before{background:#1B5FC7}
+.med-theme .add,.med-theme .btn{background:#1B5FC7}
+.med-theme .btn.alt{background:var(--chip)}
+.med-theme .off{background:#1B5FC7;box-shadow:0 2px 6px rgba(27,95,199,.35)}
+.med-theme .card{border-color:#BBD3F5}
+.med-theme .pr{color:#1B5FC7}
+:root[data-theme=dark] .med-theme .pr{color:#7FB2FF}
+.rx-prev{width:100%;max-height:220px;object-fit:contain;border-radius:14px;background:#fff;border:1px solid var(--line);margin-top:8px}
+.bill-box{border:1px solid #BBD3F5;background:linear-gradient(180deg,rgba(27,95,199,.07),transparent)}
+.bill-actions{display:flex;gap:8px;margin-top:10px}.bill-actions .btn{padding:11px}
+.fly{position:fixed;z-index:10000;pointer-events:none;border-radius:16px;background-color:rgba(255,255,255,.9);background-size:contain;background-position:center;background-repeat:no-repeat;box-shadow:0 10px 24px rgba(0,0,0,.28);will-change:transform,opacity}
+.vopt{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px}
 </style>
 </head>
 <body>
@@ -213,7 +238,36 @@ const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JS
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const normPhone = (p) => { let s = String(p || '').replace(/\D/g, ''); if (s.startsWith('880')) s = '0' + s.slice(3); return s; };
 const fmtDate = (d) => d ? new Date(d).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-const CAT_ICON = { 'Baby Care': '🍼', 'Feminine Care': '🌸', 'Herbal & Traditional': '🌿', 'Personal Care': '🧴', 'Beauty': '✨', 'Hair Care': '💇' };
+const CAT_ICON = { 'Baby Care': '🍼', 'Feminine Care': '🌸', 'Herbal & Traditional': '🌿', 'Personal Care': '🧴', 'Beauty': '✨', 'Hair Care': '💇', 'Medicine': '💊' };
+
+// ===== V4: variant helpers (cart key = productId for normal items, productId~index for pack sizes) =====
+const hasV = (p) => !!p && Array.isArray(p.variants) && p.variants.length > 0;
+const parseKey = (k) => { const s = String(k), i = s.indexOf('~'); return i < 0 ? { id: s, v: null } : { id: s.slice(0, i), v: Number(s.slice(i + 1)) }; };
+
+// ===== V4: product flies into the cart like a small shadow =====
+function flyToCart(el, url) {
+  try {
+    const target = document.querySelector('nav button:nth-child(3) .i') || document.querySelector('nav button:nth-child(3)');
+    const src = el && (el.closest('.card') ? el.closest('.card').querySelector('.pimg') : el.closest('.vopt') || document.querySelector('.big') || el);
+    if (!target || !src || !src.animate) return;
+    const a = src.getBoundingClientRect(), b = target.getBoundingClientRect();
+    if (!a.width || !b.width) return;
+    const size = Math.max(48, Math.min(a.width, a.height, 96));
+    const g = document.createElement('div'); g.className = 'fly';
+    g.style.left = (a.left + a.width / 2 - size / 2) + 'px'; g.style.top = (a.top + a.height / 2 - size / 2) + 'px';
+    g.style.width = size + 'px'; g.style.height = size + 'px';
+    if (url) g.style.backgroundImage = 'url("' + String(url).replace(/"/g, '%22') + '")';
+    document.body.appendChild(g);
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    const run = g.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 0.95 },
+      { transform: 'translate(' + dx * 0.45 + 'px,' + (dy * 0.25 - 50) + 'px) scale(.6)', opacity: 0.8, offset: 0.45 },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.1)', opacity: 0.2 }
+    ], { duration: 750, easing: 'cubic-bezier(.45,.05,.75,.4)' });
+    run.onfinish = () => { g.remove(); if (target.animate) target.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'ease-out' }); };
+    run.oncancel = () => g.remove();
+  } catch (e) {}
+}
 
 function statusInfo(s, t) {
   if (s === 'new') return ['s-new', t('Order placed', 'অর্ডার হয়েছে')];
@@ -260,8 +314,8 @@ function ReviewSection({ t, productId, user, orders }) {
   useEffect(() => {
     if (!user) { setEligible(null); return; }
     (async () => {
-      const { data: o } = await sb.from('orders').select('id').eq('user_id', user.id).eq('status', 'delivered').limit(20);
-      const ids = (o || []).map((x) => x.id);
+      const { data: o } = await sb.from('orders').select('id,items').eq('user_id', user.id).eq('status', 'delivered').limit(50);
+      const ids = (o || []).filter((x) => Array.isArray(x.items) && x.items.some((i) => String(i.id) === String(productId))).map((x) => x.id);
       if (!ids.length) { setEligible(null); return; }
       const { data: rv } = await sb.from('reviews').select('id,order_id').eq('product_id', productId).eq('user_id', user.id);
       const used = new Set((rv || []).map((x) => x.order_id));
@@ -352,6 +406,90 @@ function FlashTimer({ endsAt, onEnd }) {
   return html`<span class="ftimer">${d > 0 ? d + 'd ' : ''}${p2(Math.floor(sec % 86400 / 3600))}:${p2(Math.floor(sec % 3600 / 60))}:${p2(sec % 60)}</span>`;
 }
 
+// ===== V4: Upload prescription =====
+function RxModal({ t, user, onClose }) {
+  const [file, setFile] = useState(null); const [prev, setPrev] = useState(''); const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [done, setDone] = useState(false);
+  useEffect(() => () => { if (prev) URL.revokeObjectURL(prev); }, [prev]);
+  function pick(e) {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    if (!/^image\//.test(f.type)) { setErr(t('Please choose a photo', 'একটি ছবি বেছে নিন')); return; }
+    setErr(''); setFile(f); setPrev(URL.createObjectURL(f));
+  }
+  const shrink = (f) => new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(f);
+    img.onload = () => {
+      const sc = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      c.toBlob((b) => (b ? res(b) : rej(new Error('image'))), 'image/jpeg', 0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('image')); };
+    img.src = u;
+  });
+  async function send() {
+    setErr('');
+    if (!file) { setErr(t('Choose the prescription photo first', 'আগে প্রেসক্রিপশনের ছবি বেছে নিন')); return; }
+    setBusy(true);
+    try {
+      const blob = await shrink(file);
+      const path = user.id + '/' + Date.now() + '.jpg';
+      const up = await sb.storage.from('prescriptions').upload(path, blob, { contentType: 'image/jpeg' });
+      if (up.error) throw up.error;
+      const ins = await sb.from('prescriptions').insert({ user_id: user.id, image_path: path, note: note.trim() || null });
+      if (ins.error) throw ins.error;
+      setDone(true);
+    } catch (e) { setErr((e && e.message) || t('Upload failed. Please try again.', 'আপলোড হয়নি। আবার চেষ্টা করুন।')); }
+    setBusy(false);
+  }
+  return html`<div class="spin-modal" onClick=${() => { if (!busy) onClose(); }}><div class="spin-content" style="text-align:left;padding:20px" onClick=${(e) => e.stopPropagation()}>
+    <div class="row between" style="margin-bottom:10px"><b style="font-size:18px">💊 ${t('Upload prescription', 'প্রেসক্রিপশন আপলোড')}</b><button style="font-size:24px;color:var(--muted)" onClick=${onClose}>×</button></div>
+    ${done ? html`<div class="ok" style="font-size:14px">${t('Received! Our pharmacist will prepare a bill. You will get a message, then approve it in Account.', 'পেয়েছি! আমাদের ফার্মাসিস্ট বিল তৈরি করবেন। বার্তা আসবে, তারপর Account থেকে অ্যাপ্রুভ করবেন।')}</div>
+      <button class="btn" style="margin-top:12px" onClick=${onClose}>${t('OK', 'ঠিক আছে')}</button>`
+    : html`<p class="muted" style="margin:0 0 6px">${t('Your order is not placed yet. We prepare a bill first and you approve it.', 'এখনই অর্ডার হবে না। আমরা আগে বিল তৈরি করব, আপনি দেখে অ্যাপ্রুভ করলে অর্ডার হবে।')}</p>
+      <label class="med-upload" style="cursor:pointer;margin-top:6px">📷 ${file ? t('Change photo', 'ছবি বদলান') : t('Take or choose photo', 'ছবি তুলুন বা বেছে নিন')}<input type="file" accept="image/*" style="display:none" onChange=${pick} /></label>
+      ${prev ? html`<img class="rx-prev" src=${prev} alt="" />` : null}
+      <textarea class="in" rows="2" maxlength="500" placeholder=${t('Note for the pharmacist (optional)', 'ফার্মাসিস্টের জন্য নোট (ঐচ্ছিক)')} value=${note} onInput=${(e) => setNote(e.target.value)}></textarea>
+      ${err ? html`<div class="err">${err}</div>` : null}
+      <button class="btn" style="margin-top:12px" disabled=${busy} onClick=${send}>${busy ? t('Uploading…', 'আপলোড হচ্ছে…') : t('Send prescription', 'প্রেসক্রিপশন পাঠান')}</button>`}
+  </div></div>`;
+}
+
+// ===== V4: Draft bills (pharmacist bill the customer approves) =====
+function MedBills({ t, user, say, onApproved }) {
+  const [bills, setBills] = useState([]); const [rxs, setRxs] = useState([]); const [busy, setBusy] = useState('');
+  const load = useCallback(async () => {
+    if (!user) return;
+    const [b, r] = await Promise.all([sb.rpc('my_draft_bills'), sb.from('prescriptions').select('id,status,created_at,staff_note').order('created_at', { ascending: false }).limit(10)]);
+    setBills(Array.isArray(b.data) ? b.data : []); setRxs(r.data || []);
+  }, [user && user.id]);
+  useEffect(() => { load(); }, [load]);
+  async function respond(id, approve) {
+    if (!approve && !confirm(t('Reject this bill?', 'এই বিল বাতিল করবেন?'))) return;
+    setBusy(id);
+    const { data, error } = await sb.rpc('respond_draft_bill', { p_bill: id, p_approve: approve });
+    setBusy('');
+    if (error) { say(error.message); return; }
+    say(approve ? t('Order placed! #' + data, 'অর্ডার হয়েছে! #' + data) : t('Bill rejected', 'বিল বাতিল করা হয়েছে'));
+    await load(); if (approve && onApproved) onApproved();
+  }
+  const open = bills.filter((b) => b.status === 'sent');
+  const waiting = rxs.filter((r) => r.status === 'pending');
+  if (!open.length && !waiting.length) return null;
+  return html`<div>
+    <h3 class="sec" style="margin-top:6px">💊 ${t('Medicine bills', 'ঔষধের বিল')}</h3>
+    ${waiting.map((r) => html`<div class="box" key=${r.id}><b>${t('Prescription received', 'প্রেসক্রিপশন পাওয়া গেছে')}</b><div class="muted">${fmtDate(r.created_at)} · ${t('Waiting for the pharmacist to prepare your bill', 'ফার্মাসিস্টের বিল তৈরির অপেক্ষায়')}</div></div>`)}
+    ${open.map((b) => html`<div class="box bill-box" key=${b.id}>
+      <div class="row between"><b>${t('Draft bill', 'ড্রাফট বিল')}</b><span class="muted">${fmtDate(b.created_at)}</span></div>
+      ${(b.items || []).map((it, i) => html`<div class="it" key=${i}><b>${i + 1}.</b><span style="flex:1">${it.name} × ${it.qty}</span><span>৳${it.price * it.qty}</span></div>`)}
+      ${b.note ? html`<div class="muted" style="margin-top:6px">${b.note}</div>` : null}
+      <div class="line tot"><span>${t('Total', 'মোট')}</span><span>৳${b.total}</span></div>
+      <div class="muted">${t('Delivery charge is added at order time. Cash on delivery.', 'অর্ডারের সময় ডেলিভারি চার্জ যোগ হবে। ক্যাশ অন ডেলিভারি।')}</div>
+      <div class="bill-actions"><button class="btn" disabled=${busy === b.id} onClick=${() => respond(b.id, true)}>${busy === b.id ? '…' : t('Approve & order', 'অ্যাপ্রুভ করে অর্ডার')}</button><button class="btn alt" disabled=${busy === b.id} onClick=${() => respond(b.id, false)}>${t('Reject', 'বাতিল')}</button></div>
+    </div>`)}
+  </div>`;
+}
+
 function App() {
   const [lang, setLang] = useState(lsGet('sc_lang', 'EN'));
   const [dark, setDark] = useState(lsGet('sc_dark', false));
@@ -375,6 +513,11 @@ function App() {
   const t = (en, bn) => (lang === 'BN' ? bn : en);
   const say = (m) => { setToast(m); setTimeout(() => setToast(''), 2200); };
 
+  // ===== NEW: Variant state =====
+  const [variantProduct, setVariantProduct] = useState(null);
+  // ===== V4: prescription upload =====
+  const [rxOpen, setRxOpen] = useState(false);
+
   // ===== NEW: wishlist state =====
   const wish = useWishlist(user);
   // ===== NEW: coupon state =====
@@ -384,6 +527,28 @@ function App() {
   const [walletBal, setWalletBal] = useState(0);
   const loadWallet = useCallback(async () => { if (!user) { setWalletBal(0); return; } const { data } = await sb.rpc('my_referral'); setWalletBal(data && Number(data.balance) > 0 ? Number(data.balance) : 0); }, [user && user.id]);
   useEffect(() => { loadWallet(); }, [loadWallet]);
+
+  // ===== V4: Back button fix (product page -> home; never leaves the app by accident) =====
+  const stateRef = useRef({});
+  useEffect(() => {
+    window.history.pushState({ sc: 1 }, '', window.location.href);
+    const onPop = () => {
+      const s = stateRef.current || {};
+      let handled = true;
+      if (s.rxOpen) setRxOpen(false);
+      else if (s.spinOpen) setSpinOpen(false);
+      else if (s.bell) { if (s.closeBell) s.closeBell(); }
+      else if (s.variantProduct) setVariantProduct(null);
+      else if (s.lightboxOpen) setLightboxOpen(false);
+      else if (s.sel) setSel(null);
+      else if (s.tab !== 'home') setTab('home');
+      else handled = false;
+      if (handled) window.history.pushState({ sc: 1 }, '', window.location.href);
+      else window.history.back();
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   const [nowTs, setNowTs] = useState(Date.now());
   const flash = useMemo(() => { try { const fv = settings.flash_sale; return typeof fv === 'string' ? JSON.parse(fv) : fv; } catch (e) { return null; } }, [settings.flash_sale]);
@@ -460,16 +625,27 @@ function App() {
     await loadMsgs(user); setBell(true); sb.rpc('mark_messages_seen');
   };
   const closeBell = () => { setBell(false); setMsgs((m) => m.map((x) => ({ ...x, unread: false }))); };
+  stateRef.current = { sel, tab, variantProduct, lightboxOpen, bell, spinOpen, rxOpen, closeBell };
   useEffect(() => { if (banners.length < 2) return; const id = setInterval(() => setBi((i) => (i + 1) % banners.length), 4500); return () => clearInterval(id); }, [banners.length]);
 
   const byId = useMemo(() => { const m = {}; prods.forEach((p) => { m[p.id] = p; }); return m; }, [prods]);
-  const lines = Object.keys(cart).filter((id) => byId[id]).map((id) => ({ ...byId[id], qty: Math.min(cart[id], Math.max(byId[id].stock, 0)) })).filter((l) => l.qty > 0);
+  // pieces of one product currently in the cart (normal item = 1 piece, pack size = its pieces)
+  const piecesInCart = (id) => Object.keys(cart).reduce((a, k) => { const pk = parseKey(k); if (String(pk.id) !== String(id)) return a; const p = byId[pk.id]; const pc = pk.v == null ? 1 : Math.max(1, Number(p && p.variants && p.variants[pk.v] && p.variants[pk.v].pieces) || 1); return a + (cart[k] || 0) * pc; }, 0);
+  const unitsInCart = (id) => Object.keys(cart).reduce((a, k) => (String(parseKey(k).id) === String(id) ? a + (cart[k] || 0) : a), 0);
+  const lines = Object.keys(cart).map((key) => {
+    const pk = parseKey(key); const p = byId[pk.id]; if (!p) return null;
+    if (pk.v == null) return { ...p, key, v: null, unit: null, pieces: 1, qty: Math.min(cart[key], Math.max(p.stock, 0)) };
+    const vr = Array.isArray(p.variants) ? p.variants[pk.v] : null; if (!vr) return null;
+    const pieces = Math.max(1, Number(vr.pieces) || 1);
+    return { ...p, key, v: pk.v, unit: vr.unit, pieces, price: Number(vr.price), old_price: vr.old_price ? Number(vr.old_price) : null, qty: Math.min(cart[key], Math.floor(Math.max(p.stock, 0) / pieces)) };
+  }).filter((l) => l && l.qty > 0);
   const count = lines.reduce((a, l) => a + l.qty, 0);
   const sub = lines.reduce((a, l) => a + l.price * l.qty, 0);
   const dc = Number(settings.delivery_charge) || 0, free = Number(settings.free_delivery_over) || 0;
   const fee = dc > 0 && !(free > 0 && sub >= free) ? dc : 0;
   const discount = coupon && sub >= (coupon.min_order || 0) ? Number(coupon.discount) : 0;
   let offer = null; try { const ov = settings.spin_offer; offer = typeof ov === 'string' ? JSON.parse(ov) : ov; } catch (e) {}
+  let med = {}; try { const mv = settings.medicine_page; med = (typeof mv === 'string' ? JSON.parse(mv) : mv) || {}; } catch (e) {}
   const offerOn = !!(offer && offer.active && Array.isArray(offer.slices) && offer.slices.length >= 2);
   const offerId = offerOn ? String(offer.id) : '';
   const loadSpin = useCallback(async () => { if (!user || !offerId) { setSpinRec(null); return; } const { data } = await sb.rpc('my_spin', { p_offer: offerId }); setSpinRec(data || null); }, [user && user.id, offerId]);
@@ -478,7 +654,34 @@ function App() {
   const spinDisc = Math.min(Math.round(sub * spinPct / 100), Math.max(0, sub - discount));
   const walletUse = Math.min(walletBal, Math.max(0, sub - discount - spinDisc));
   const doSpin = async () => { const { data, error } = await sb.rpc('spin_play', { p_offer: offerId }); if (error) return { error: error.message }; setSpinRec({ pct: data.pct, label: data.label, used: !!data.used }); return data; };
-  const add = (p) => { const cur = cart[p.id] || 0; if (cur >= p.stock) return say(t('Cannot add more of this item', 'এর বেশি যোগ করা যাচ্ছে না')); setCart({ ...cart, [p.id]: cur + 1 }); say(t('Added to cart', 'কার্টে যোগ হয়েছে')); };
+  
+  const add = (p, el) => { 
+    if (hasV(p)) {
+      setVariantProduct(p);
+      return;
+    }
+    const cur = cart[p.id] || 0; 
+    if (cur >= p.stock) return say(t('Cannot add more of this item', 'এর বেশি যোগ করা যাচ্ছে না')); 
+    setCart({ ...cart, [p.id]: cur + 1 }); 
+    flyToCart(el, productImages(p)[0] || p.image_url);
+    say(t('Added to cart', 'কার্টে যোগ হয়েছে')); 
+  };
+  // + button inside the cart (works for normal items and pack sizes)
+  const inc = (l) => {
+    if (piecesInCart(l.id) + l.pieces > l.stock) return say(t('Cannot add more of this item', 'এর বেশি যোগ করা যাচ্ছে না'));
+    setCart({ ...cart, [l.key]: (cart[l.key] || 0) + 1 });
+  };
+  // choose a pack size from the Select Unit popup
+  const addVariant = (p, i, el) => {
+    const vr = p.variants[i]; const pc = Math.max(1, Number(vr.pieces) || 1);
+    if (piecesInCart(p.id) + pc > p.stock) return say(t('Out of stock', 'স্টক শেষ'));
+    const key = p.id + '~' + i;
+    setCart({ ...cart, [key]: (cart[key] || 0) + 1 });
+    flyToCart(el, productImages(p)[0] || p.image_url);
+    say(t('Added to cart', 'কার্টে যোগ হয়েছে'));
+    setVariantProduct(null);
+  };
+
   const dec = (id) => { const n = (cart[id] || 0) - 1; const c = { ...cart }; if (n <= 0) delete c[id]; else c[id] = n; setCart(c); };
   const pname = (p) => (lang === 'BN' && p.name_bn) || p.name;
   const productImages = (p) => [...new Set([
@@ -491,16 +694,17 @@ function App() {
 
   const filtered = prods.filter((p) => (catF === 'All' || p.category === catF) && (pname(p) + p.name).toLowerCase().includes(q.toLowerCase()));
   const go = (k) => { setSel(null); setTab(k); window.scrollTo(0, 0); };
+  const openRx = () => { if (!user) { say(t('Sign in to upload a prescription', 'প্রেসক্রিপশন দিতে সাইন ইন করুন')); go('account'); return; } if (!cust) { say(t('Please wait a moment and try again', 'একটু অপেক্ষা করে আবার চেষ্টা করুন')); return; } setRxOpen(true); };
 
   const Card = (p, compact = false) => html`<article class=${"card" + (compact ? " compact" : "")} key=${p.id}>
     <div class="pimg">
       <button class="image-open" aria-label=${pname(p)} onClick=${() => { setSel(p.id); setGalleryIndex(0); setLightboxOpen(false); window.scrollTo(0, 0); }}><${Img} src=${productImages(p)[0] || p.image_url} fallback=${CAT_ICON[p.category] || '🧴'} /></button>
       <button class=${'wish-btn' + (wish.has(p.id) ? ' on' : '')} aria-label="wishlist" onClick=${async (e) => { e.stopPropagation(); if (!user) { say(t('Sign in to use wishlist', 'উইশলিস্টে রাখতে সাইন ইন করুন')); return; } const ok = await wish.toggle(p.id); if (ok) say(wish.has(p.id) ? t('Removed', 'সরানো হয়েছে') : t('Added to wishlist', 'উইশলিস্টে যোগ হয়েছে')); }}>${wish.has(p.id) ? '♥' : '♡'}</button>
-      ${p.old_price > p.price ? html`<span class="off">-${Math.round((1 - p.price / p.old_price) * 100)}%</span>` : null}${compact ? html`<span class="quick-qty">${(cart[p.id] || 0) > 0 ? html`<button aria-label=${t('Decrease quantity', 'পরিমাণ কমান')} onClick=${() => dec(p.id)}>−</button><b>${cart[p.id]}</b>` : null}<button aria-label=${t('Add to cart', 'কার্টে যোগ করুন')} disabled=${p.stock <= 0 || (cart[p.id] || 0) >= p.stock} onClick=${() => add(p)}>+</button></span>` : null}</div>
+      ${p.old_price > p.price ? html`<span class="off">-${Math.round((1 - p.price / p.old_price) * 100)}%</span>` : null}${compact ? html`<span class="quick-qty">${unitsInCart(p.id) > 0 ? (hasV(p) ? html`<b>${unitsInCart(p.id)}</b>` : html`<button aria-label=${t('Decrease quantity', 'পরিমাণ কমান')} onClick=${() => dec(p.id)}>−</button><b>${cart[p.id]}</b>`) : null}<button aria-label=${t('Add to cart', 'কার্টে যোগ করুন')} disabled=${p.stock <= 0 || (!hasV(p) && (cart[p.id] || 0) >= p.stock)} onClick=${(e) => add(p, e.currentTarget)}>+</button></span>` : null}</div>
     <button class="pb" style="text-align:left;width:100%" onClick=${() => { setSel(p.id); setGalleryIndex(0); setLightboxOpen(false); window.scrollTo(0, 0); }}><div class="pn">${pname(p)}</div>
-      <div class="pr">৳${p.price}${p.old_price > p.price ? html`<s>৳${p.old_price}</s>` : null}</div>
+      <div class="pr">${hasV(p) ? html`<span style="font-size:11px;font-weight:600;color:var(--muted)">${t('From', 'শুরু')} </span>` : null}৳${hasV(p) ? Math.min(...p.variants.map((v) => Number(v.price))) : p.price}${!hasV(p) && p.old_price > p.price ? html`<s>৳${p.old_price}</s>` : null}</div>
       ${p.stock <= 0 ? html`<div class="low">${t('Out of stock', 'স্টক শেষ')}</div>` : null}
-    </button>${compact ? null : html`<button class="add" aria-label=${t('Add to cart', 'কার্টে যোগ করুন')} disabled=${p.stock <= 0} onClick=${() => add(p)}>${t('Add to cart', 'কার্টে যোগ করুন')}</button>`}</article>`;
+    </button>${compact ? null : html`<button class="add" aria-label=${t('Add to cart', 'কার্টে যোগ করুন')} disabled=${p.stock <= 0} onClick=${(e) => add(p, e.currentTarget)}>${hasV(p) ? t('Select unit', 'সাইজ নির্বাচন') : t('Add to cart', 'কার্টে যোগ করুন')}</button>`}</article>`;
 
   const CatBubble = (c) => html`<button class="cat" key=${c.id} onClick=${() => { setCatF(c.name); go('categories'); }}>
     <div class="c" style=${{ background: c.bg || '#fff' }}><${Img} src=${c.icon_url} fallback=${CAT_ICON[c.name] || '🛍️'} /></div>${c.name}</button>`;
@@ -508,7 +712,7 @@ function App() {
   let body;
   const P = sel ? byId[sel] : null;
   if (P) {
-    const inCart = cart[P.id] || 0;
+    const inCart = unitsInCart(P.id);
     const sims = prods.filter((x) => x.category === P.category && x.id !== P.id).slice(0, 8);
     const desc = (lang === 'BN' && P.description_bn) || P.description;
     const gallery = productImages(P);
@@ -549,9 +753,10 @@ function App() {
         ${gallery.length>1 ? html`<div class="lightbox-thumbs">${gallery.map((src,i) => html`<img key=${i} src=${src} class=${i===galleryIndex?'active':''} alt="" onClick=${() => { setGalleryIndex(i); resetZoom(); }} />`)}</div>` : null}
       </div>` : null}
       <h1 style="font-size:22px;margin:14px 0 4px">${pname(P)}</h1>
-      <div style="font-size:28px;font-weight:800">৳${P.price} ${P.old_price > P.price ? html`<s class="muted" style="font-size:15px;font-weight:400">৳${P.old_price}</s>` : null}</div>
+      <div style="font-size:28px;font-weight:800">${hasV(P) ? html`<span style="font-size:14px;font-weight:600;color:var(--muted)">${t('From', 'শুরু')} </span>` : null}৳${hasV(P) ? Math.min(...P.variants.map((v) => Number(v.price))) : P.price} ${!hasV(P) && P.old_price > P.price ? html`<s class="muted" style="font-size:15px;font-weight:400">৳${P.old_price}</s>` : null}</div>
+      ${hasV(P) ? html`<div class="chips" style="margin-top:6px">${P.variants.map((v, i) => html`<span class="chip" key=${i}>${v.unit} · ৳${v.price}</span>`)}</div>` : null}
       ${P.stock <= 0 ? html`<p class="muted">${t('Out of stock', 'স্টক শেষ')}</p>` : null}
-      <button class="btn" disabled=${P.stock <= 0} onClick=${() => add(P)}>${t('Add to cart', 'কার্টে যোগ করুন')} • ৳${P.price}${inCart ? ' (' + inCart + ')' : ''}</button>
+      <button class="btn" style="margin-top:10px" disabled=${P.stock <= 0} onClick=${(e) => add(P, e.currentTarget)}>${hasV(P) ? t('Select unit', 'সাইজ নির্বাচন করুন') : t('Add to cart', 'কার্টে যোগ করুন') + ' • ৳' + P.price}${inCart ? ' (' + inCart + ')' : ''}</button>
       ${sims.length ? html`<h3 class="sec">${t('Similar products', 'একই ধরনের পণ্য')}</h3>${sims.map((x) => { const d = Math.round(Math.abs(x.price - P.price) / P.price * 100); const cheaper = x.price < P.price; return html`<button class="sim" key=${x.id} onClick=${() => { setSel(x.id); setGalleryIndex(0); setLightboxOpen(false); window.scrollTo(0, 0); }}>
         <span class="th"><${Img} src=${x.image_url} fallback=${CAT_ICON[x.category] || '🧴'} /></span>
         <span class="nm"><b>${pname(x)}</b>${x.stock <= 0 ? html`<span class="low">${t('Out of stock', 'স্টক শেষ')}</span>` : null}</span>
@@ -574,15 +779,16 @@ function App() {
       ${q ? html`<h3 class="sec">${t('Results', 'ফলাফল')} • ${filtered.length}</h3><div class="grid">${filtered.map((p) => Card(p))}</div>` : cats.map((c) => { const items = prods.filter((p) => p.category === c.name); return items.length ? html`<section key=${c.id}><h3 class="sec">${(lang === 'BN' && c.name_bn) || c.name}<button onClick=${() => { setCatF(c.name); go('categories'); }}>${t('See All', 'সব দেখুন')} ›</button></h3><div class="product-row">${items.map((p) => Card(p, true))}</div></section>` : null })}
       ${!loading && prods.length === 0 && !loadErr ? html`<p class="muted" style="text-align:center">${t('No products yet.', 'এখনও কোনো পণ্য নেই।')}</p>` : null}</div>`;
   } else if (tab === 'categories') {
-    body = html`<div><h1 style="font-size:22px;margin:0 0 10px">${t('Categories', 'ক্যাটাগরি')}</h1>
+    body = html`<div class=${catF === 'Medicine' ? 'med-theme' : ''}><h1 style="font-size:22px;margin:0 0 10px">${catF === 'Medicine' && med.pharmacy ? med.pharmacy : t('Categories', 'ক্যাটাগরি')}</h1>
       <div class="chips">${['All', ...cats.map((c) => c.name)].map((n) => html`<button key=${n} class=${'chip' + (catF === n ? ' on' : '')} onClick=${() => setCatF(n)}>${n === 'All' ? t('All', 'সব') : n}</button>`)}</div>
+      ${catF === 'Medicine' ? html`${med.banner_on === false ? null : med.image_url ? html`<div class="bannerimg" style="margin-top:12px"><${Img} src=${med.image_url} fallback=${null} /></div>` : html`<div class="med-banner" style="margin-top:12px"><h2>${(lang === 'BN' && med.title_bn) || med.title || t('Medicine Offer', 'ঔষধ অফার')}</h2><p>${(lang === 'BN' && med.text_bn) || med.text || t('Flat 25% OFF on your first order. Use code: HEALTH25', 'প্রথম অর্ডারে ২৫% ছাড়। ব্যবহার করুন: HEALTH25')}</p></div>`}<button class="med-upload" onClick=${openRx}>📷 ${t('Upload Rx', 'প্রেসক্রিপশন আপলোড')}</button>` : null}
       <h3 class="sec">${catF === 'All' ? t('All', 'সব') : catF} • ${filtered.length}</h3>
       <div class="grid">${filtered.map(Card)}</div>
       ${filtered.length === 0 ? html`<p class="muted" style="text-align:center">${t('No products here yet.', 'এখানে এখনও পণ্য নেই।')}</p>` : null}</div>`;
   } else if (tab === 'cart') {
-    body = html`<${CartView} t=${t} lines=${lines} sub=${sub} fee=${fee} add=${add} dec=${dec} pname=${pname} cust=${cust} user=${user} go=${go} clear=${() => setCart({})} reload=${loadShop} coupon=${coupon} setCoupon=${setCoupon} discount=${discount} spinDisc=${spinDisc} spinPct=${spinPct} walletUse=${walletUse} onOrdered=${() => { loadSpin(); loadWallet(); }} />`;
+    body = html`<${CartView} t=${t} lines=${lines} sub=${sub} fee=${fee} add=${add} inc=${inc} dec=${dec} pname=${pname} cust=${cust} user=${user} go=${go} clear=${() => setCart({})} reload=${loadShop} coupon=${coupon} setCoupon=${setCoupon} discount=${discount} spinDisc=${spinDisc} spinPct=${spinPct} walletUse=${walletUse} onOrdered=${() => { loadSpin(); loadWallet(); }} />`;
   } else {
-    body = html`<${AccountView} t=${t} lang=${lang} setLang=${setLang} user=${user} cust=${cust} reloadCust=${() => loadCust(user)} settings=${settings} say=${say} pname=${pname} wish=${wish} setSel=${(id) => { setSel(id); setGalleryIndex(0); setLightboxOpen(false); window.scrollTo(0, 0); }} />`;
+    body = html`<${AccountView} t=${t} lang=${lang} setLang=${setLang} user=${user} cust=${cust} reloadCust=${() => loadCust(user)} settings=${settings} say=${say} pname=${pname} wish=${wish} onOrdered=${() => { loadSpin(); loadWallet(); loadShop(); }} setSel=${(id) => { setSel(id); setGalleryIndex(0); setLightboxOpen(false); window.scrollTo(0, 0); }} />`;
   }
 
   const tabs = [['home', '⌂', t('Home', 'হোম')], ['categories', '▦', t('Categories', 'ক্যাটাগরি')], ['cart', '🛒', t('Cart', 'কার্ট')], ['account', '👤', t('Account', 'অ্যাকাউন্ট')]];
@@ -590,23 +796,59 @@ function App() {
   return html`<div class="app">
     <header><div class="row between"><span class="logo">sun<b>city</b></span>
       <div class="row"><button class="pill bell" onClick=${openBell} aria-label=${t('Messages', 'বার্তা')}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${unread > 0 ? html`<span class="bbadge">${unread > 9 ? '9+' : unread}</span>` : null}</button>
-        <button class="pill" onClick=${() => setDark(!dark)} aria-label="theme">${dark ? '☀' : '☾'}</button></div></div>
-      <label class="search">🔍<input value=${q} onInput=${(e) => { setQ(e.target.value); if (tab !== 'home') setTab('home'); setSel(null); }} placeholder=${t('Search products', 'পণ্য খুঁজুন')} /></label></header>
+        <button class="pill" onClick=${() => setDark(!dark)} aria-label="theme">${dark ? '☀' : '☾'}</button></div></div></header>
+      <div class="search-wrap"><label class="search">🔍<input value=${q} onInput=${(e) => { setQ(e.target.value); if (tab !== 'home') setTab('home'); setSel(null); }} placeholder=${t('Search products', 'পণ্য খুঁজুন')} /></label></div>
     <main>${loading ? html`<div><div class="sk" style="height:140px;border-radius:22px"></div><div class="row" style="margin:18px 0;gap:12px">${[1, 2, 3, 4].map((i) => html`<div class="sk" key=${i} style="width:68px;height:68px;border-radius:18px;flex:none"></div>`)}</div><div class="grid">${[1, 2, 3, 4].map((i) => html`<div class="sk" key=${i} style="height:200px"></div>`)}</div></div>` : loadErr ? html`<div class="err">${loadErr} <button onClick=${loadShop} style="text-decoration:underline">${t('Retry', 'আবার চেষ্টা')}</button></div>` : body}</main>
     <a class="wa" href=${'https://wa.me/88' + wa} target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
     <nav><div>${tabs.map(([k, ic, l]) => html`<button key=${k} class=${!sel && tab === k ? 'on' : ''} onClick=${() => go(k)}><span class="i">${ic}</span>${l}${k === 'cart' && count > 0 ? html`<span class="badge">${count}</span>` : null}</button>`)}</div></nav>
     ${bell ? html`<div class="notif" onClick=${closeBell}><div class="npanel" onClick=${(e) => e.stopPropagation()}><div class="row between"><b style="font-size:17px">${t('Messages', 'বার্তা')}</b><button class="back" onClick=${closeBell}>${t('Close', 'বন্ধ')}</button></div>
       ${msgs.length === 0 ? html`<p class="muted" style="text-align:center">${t('No messages yet.', 'এখনও কোনো বার্তা নেই।')}</p>` : msgs.map((m) => html`<div class=${'nmsg' + (m.unread ? ' new' : '')} key=${m.id}>${m.title ? html`<b>${m.title}</b>` : null}<div style="white-space:pre-wrap">${m.body}</div><div class="muted">${fmtDate(m.created_at)}</div></div>`)}</div></div>` : null}
     ${spinOpen && offerOn ? html`<${SpinModal} t=${t} lang=${lang} offer=${offer} prior=${spinRec ? { pct: spinRec.pct, label: spinRec.label } : null} onClose=${() => setSpinOpen(false)} onSpin=${doSpin} />` : null}
+    ${rxOpen && user ? html`<${RxModal} t=${t} user=${user} onClose=${() => setRxOpen(false)} />` : null}
+    
+    ${variantProduct ? html`<div class="spin-modal" onClick=${() => setVariantProduct(null)}>
+      <div class="spin-content" style="text-align:left;padding:20px" onClick=${(e) => e.stopPropagation()}>
+        <div class="row between" style="margin-bottom:6px">
+          <b style="font-size:18px">${t('Select Unit', 'সাইজ নির্বাচন করুন')}</b>
+          <button style="font-size:24px;color:var(--muted)" onClick=${() => setVariantProduct(null)}>×</button>
+        </div>
+        <div class="muted" style="margin-bottom:12px">${pname(variantProduct)}</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${variantProduct.variants.map((v, i) => { const pc = Math.max(1, Number(v.pieces) || 1); const left = variantProduct.stock - piecesInCart(variantProduct.id); return html`
+            <div class="vopt" key=${i}>
+              <div style="flex:1">
+                <b style="font-size:15px;display:block">${v.unit}</b>
+                <span class="muted">${pc} ${t('pcs', 'পিস')}</span>
+                <span style="color:var(--green);font-weight:700;margin-left:8px">৳${v.price}</span>
+              </div>
+              <button class="btn" style="width:auto;padding:8px 20px;font-size:13px" disabled=${left < pc} onClick=${(e) => addVariant(variantProduct, i, e.currentTarget)}>${left < pc ? t('Out of stock', 'স্টক শেষ') : t('Add', 'যোগ করুন')}</button>
+            </div>
+          `; })}
+        </div>
+      </div>
+    </div>` : null}
+    
     ${toast ? html`<div class="toast">${toast}</div>` : null}</div>`;
 }
 
-function CartView({ t, lines, sub, fee, add, dec, pname, cust, user, go, clear, reload, coupon, setCoupon, discount, spinDisc, spinPct, walletUse, onOrdered }) {
+function CartView({ t, lines, sub, fee, add, inc, dec, pname, cust, user, go, clear, reload, coupon, setCoupon, discount, spinDisc, spinPct, walletUse, onOrdered }) {
   const [step, setStep] = useState('cart');
   const [name, setName] = useState(''); const [phone, setPhone] = useState(''); const [addr, setAddr] = useState('');
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [done, setDone] = useState(null);
   const [ccode, setCcode] = useState(''); const [cmsg, setCmsg] = useState(''); const [cbusy, setCbusy] = useState(false);
   useEffect(() => { if (cust) { setName((v) => v || cust.name || ''); setPhone((v) => v || cust.phone || ''); setAddr((v) => v || cust.address || ''); } }, [cust]);
+  // keep the coupon discount correct when the cart changes
+  useEffect(() => {
+    if (!coupon) return;
+    let live = true;
+    sb.rpc('check_coupon', { p_code: coupon.code, p_subtotal: sub }).then(({ data }) => {
+      if (!live) return;
+      const r = Array.isArray(data) ? data[0] : data;
+      if (r && r.ok) { if (Number(r.discount) !== Number(coupon.discount)) setCoupon({ ...coupon, discount: r.discount }); }
+      else { setCoupon(null); setCmsg(r ? r.message : ''); }
+    });
+    return () => { live = false; };
+  }, [sub]);
 
   async function applyCoupon() {
     setCmsg(''); setCbusy(true);
@@ -626,8 +868,9 @@ function CartView({ t, lines, sub, fee, add, dec, pname, cust, user, go, clear, 
       p_name: name, 
       p_phone: phone, 
       p_address: addr, 
-      p_items: lines.map((l) => ({ id: l.id, qty: l.qty })), 
-      p_source: (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) ? 'app' : 'web' 
+      p_items: lines.map((l) => ({ id: l.id, qty: l.qty, v: l.v })), 
+      p_source: (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) ? 'app' : 'web',
+      p_coupon: coupon ? coupon.code : null
     });
     setBusy(false);
     if (error) return setErr(error.message);
@@ -640,8 +883,8 @@ function CartView({ t, lines, sub, fee, add, dec, pname, cust, user, go, clear, 
     <button class="btn" onClick=${() => go(user ? 'account' : 'home')}>${user ? t('See my orders', 'আমার অর্ডার দেখুন') : t('Continue shopping', 'কেনাকাটা চালিয়ে যান')}</button></div>`;
   if (lines.length === 0) return html`<div class="box" style="text-align:center"><div style="font-size:48px">🛒</div><h2>${t('Your cart is empty', 'কার্ট খালি')}</h2><button class="btn" onClick=${() => go('home')}>${t('Browse products', 'পণ্য দেখুন')}</button></div>`;
   return html`<div><h1 style="font-size:22px;margin:0 0 10px">${t('My Cart', 'আমার কার্ট')}</h1>
-    ${lines.map((l) => html`<div class="box row" key=${l.id}><div style="flex:1;min-width:0"><div class="pn" style="min-height:0">${pname(l)}</div><b>৳${l.price * l.qty}</b></div>
-      <span class="qty"><button onClick=${() => dec(l.id)}>−</button>${l.qty}<button onClick=${() => add(l)}>+</button></span></div>`)}
+    ${lines.map((l) => html`<div class="box row" key=${l.key}><div style="flex:1;min-width:0"><div class="pn" style="min-height:0">${pname(l)}${l.unit ? ' (' + l.unit + ')' : ''}</div><b>৳${l.price * l.qty}</b></div>
+      <span class="qty"><button onClick=${() => dec(l.key)}>−</button>${l.qty}<button onClick=${() => inc(l)}>+</button></span></div>`)}
     <div class="box"><div class="line"><span>${t('Subtotal', 'সাবটোটাল')}</span><b>৳${sub}</b></div>
       <div class="coupon-box"><input class="in" placeholder=${t('Coupon code', 'কুপন কোড')} value=${ccode} onInput=${(e) => setCcode(e.target.value)} /><button disabled=${cbusy} onClick=${applyCoupon}>${cbusy ? '…' : t('Apply', 'প্রয়োগ')}</button></div>
       ${cmsg ? html`<div class=${coupon ? 'coupon-ok' : 'err'}>${cmsg}${coupon ? html` <button onClick=${removeCoupon} style="text-decoration:underline">${t('Remove', 'সরান')}</button>` : null}</div>` : null}
@@ -659,7 +902,7 @@ function CartView({ t, lines, sub, fee, add, dec, pname, cust, user, go, clear, 
       <button class="btn" style="margin-top:10px" disabled=${busy} onClick=${place}>${busy ? '…' : t('Place order • Cash on delivery', 'অর্ডার করুন • ক্যাশ অন ডেলিভারি')}</button></div>`}</div>`;
 }
 
-function AccountView({ t, lang, setLang, user, cust, reloadCust, settings, say, pname, wish, setSel }) {
+function AccountView({ t, lang, setLang, user, cust, reloadCust, settings, say, pname, wish, setSel, onOrdered }) {
   const [mode, setMode] = useState('signup');
   const [f, setF] = useState({ name: '', phone: '', pw: '', ref: '' });
   const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
@@ -677,9 +920,13 @@ function AccountView({ t, lang, setLang, user, cust, reloadCust, settings, say, 
       setRefd(data);
     });
   }
+  function loadOrders() {
+    if (!user) return;
+    sb.from('orders').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(50).then(({ data, error }) => { if (error) setOrdErr(error.message); setOrders(data || []); });
+  }
   useEffect(() => {
     if (!user) { setOrders(null); setRefd(null); setRefErr(''); return; }
-    sb.from('orders').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(50).then(({ data, error }) => { if (error) setOrdErr(error.message); setOrders(data || []); });
+    loadOrders();
     loadRef();
   }, [user && user.id]);
 
@@ -727,6 +974,8 @@ function AccountView({ t, lang, setLang, user, cust, reloadCust, settings, say, 
       <button class="pill" onClick=${() => setEdit(!edit)}>${t('Edit', 'সম্পাদনা')}</button></div>
       ${edit ? html`<div><input class="in" value=${pf.name} onInput=${(e) => setPf({ ...pf, name: e.target.value })} /><textarea class="in" rows="2" placeholder=${t('Address', 'ঠিকানা')} value=${pf.address} onInput=${(e) => setPf({ ...pf, address: e.target.value })}></textarea><button class="btn" style="margin-top:8px" onClick=${saveProfile}>${t('Save', 'সংরক্ষণ')}</button></div>` : null}</div>
 
+    <${MedBills} t=${t} user=${user} say=${say} onApproved=${() => { loadOrders(); if (onOrdered) onOrdered(); }} />
+
     ${wprods.length ? html`<h3 class="sec" style="margin-top:6px">${t('My wishlist', 'আমার উইশলিস্ট')}</h3><div class="box">
       ${wprods.map((p) => html`<div class="it" key=${p.id} style="align-items:center">
         <span style="width:40px;height:40px;border-radius:8px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden"><${Img} src=${p.image_url} fallback=${CAT_ICON[p.category] || '🧴'} /></span>
@@ -753,7 +1002,8 @@ function AccountView({ t, lang, setLang, user, cust, reloadCust, settings, say, 
       <${Timeline} o=${o} t=${t} />
       <button class="chip" style="margin-top:8px" onClick=${() => setOpen({ ...open, [o.id]: !open[o.id] })}>${open[o.id] ? t('Hide details', 'বিস্তারিত লুকান') : t('View details', 'বিস্তারিত দেখুন')}</button>
       ${open[o.id] ? html`<div style="margin-top:8px">${(o.items || []).map((it, i) => html`<div class="it" key=${i}><b>${i + 1}.</b><span style="flex:1">${it.name} × ${it.qty}</span><span>৳${it.price * it.qty}</span></div>`)}
-        ${Number(o.delivery_fee) > 0 ? html`<div class="it"><b></b><span style="flex:1">${t('Delivery', 'ডেলিভারি')}</span><span>৳${o.delivery_fee}</span></div>` : null}</div>` : null}</div>`; })}
+        ${Number(o.delivery_fee) > 0 ? html`<div class="it"><b></b><span style="flex:1">${t('Delivery', 'ডেলিভারি')}</span><span>৳${o.delivery_fee}</span></div>` : null}
+        ${Number(o.coupon_discount) > 0 ? html`<div class="it" style="color:var(--green)"><b></b><span style="flex:1">${t('Coupon', 'কুপন')} ${o.coupon_code || ''}</span><span>-৳${o.coupon_discount}</span></div>` : null}</div>` : null}</div>`; })}
     <${Settings} t=${t} lang=${lang} setLang=${setLang} wa=${wa} />
     <button class="btn alt" style="color:var(--red)" onClick=${async () => { await sb.auth.signOut(); setOrders(null); }}>${t('Logout', 'লগআউট')}</button></div>`;
 }
