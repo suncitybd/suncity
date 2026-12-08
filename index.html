@@ -271,6 +271,12 @@ main{padding-bottom:180px!important}
 .stp button{height:33px!important;width:48px!important;font-size:20px!important}
 .stp b,.stp-n{font-size:13px}
 .card .pb2:empty{display:none}
+
+.cl{display:block;overflow:hidden;white-space:nowrap;width:100%}.cl>span{display:inline-block}.cl>span.mq{animation:mq linear infinite alternate}
+@keyframes mq{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--d))}}
+.dots{margin-top:3px!important}.catrow{margin-top:2px!important}.cats{padding-bottom:0!important}.catrow>.cat .c{margin-bottom:4px}
+h3.sec{margin:8px 2px 6px!important;font-size:15px!important}h3.sec::before{height:14px!important}
+h3.sec button{font-size:10.5px!important;padding:2px 9px!important}
 </style>
 </head>
 <body>
@@ -701,7 +707,7 @@ function App() {
   let offer = null; try { const ov = settings.spin_offer; offer = typeof ov === 'string' ? JSON.parse(ov) : ov; } catch (e) {}
   const [secF, setSecF] = useState(null);
   let cb = {}; try { const cv = settings.city_bazar_page; cb = (typeof cv === 'string' ? JSON.parse(cv) : cv) || {}; } catch (e) {}
-  const cbSlots = Array.isArray(cb.slots) && cb.slots.length ? cb.slots : ['Morning 9-12', 'Noon 12-3', 'Afternoon 3-6'];
+  const cbSlots = Array.isArray(cb.slots) ? cb.slots : ['Morning 9-12', 'Noon 12-3', 'Afternoon 3-6'];
   const cbSecs = (Array.isArray(cb.sections) && cb.sections.length) ? cb.sections : [...new Set(prods.filter((p) => p.category === 'City Bazar' && p.section).map((p) => p.section))];
   const cbImgs = (Array.isArray(cb.images) ? cb.images : (cb.image_url ? [cb.image_url] : [])).filter(Boolean);
   const hasCB = lines.some((l) => { const pr = prods.find((x) => x.id === l.id); return pr && pr.category === 'City Bazar'; });
@@ -765,7 +771,7 @@ function App() {
       ${p.stock <= 0 ? html`<div class="low">${t('Out of stock', 'স্টক শেষ')}</div>` : null}</div>${p.stock <= 0 ? html`<button class="add off0" disabled>${t('Out of stock', 'স্টক শেষ')}</button>` : unitsInCart(p.id) > 0 ? html`<div class="stp">${hasV(p) ? html`<span class="stp-n">${unitsInCart(p.id)} ${t('in cart', 'কার্টে')}</span>` : html`<button aria-label=${t('Decrease quantity', 'পরিমাণ কমান')} onClick=${() => dec(p.id)}>−</button><b>${cart[p.id]}</b>`}<button aria-label=${t('Add to cart', 'কার্টে যোগ করুন')} disabled=${!hasV(p) && (cart[p.id] || 0) >= p.stock} onClick=${(e) => add(p, e.currentTarget)}>+</button></div>` : html`<button class="add" aria-label=${t('Add to cart', 'কার্টে যোগ করুন')} onClick=${(e) => add(p, e.currentTarget)}>${hasV(p) ? t('Select unit', 'সাইজ নির্বাচন') : html`<span class="bolt">⚡</span> ADD`}</button>`}</article>`;
 
   const CatBubble = (c) => html`<button class="cat" key=${c.id} onClick=${() => { setCatF(c.name); go('categories'); }}>
-    <div class="c" style=${{ background: c.bg || '#fff' }}><${Img} src=${c.icon_url} fallback=${CAT_ICON[c.name] || '🛍️'} /></div>${c.name}</button>`;
+    <div class="c" style=${{ background: c.bg || '#fff' }}><${Img} src=${c.icon_url} fallback=${CAT_ICON[c.name] || '🛍️'} /></div><${CatLabel} text=${c.name} /></button>`;
 
   let body;
   const P = sel ? byId[sel] : null;
@@ -833,7 +839,7 @@ function App() {
         ${banners.length > 1 ? html`<div class="dots">${banners.map((_, i) => html`<i key=${i} class=${i === bi % banners.length ? 'on' : ''}></i>`)}</div>` : null}</div>` : null}
       ${!q && flashOn && prods.some((p) => p.flash && p.stock > 0) ? html`<section><h3 class="sec"><span>⚡ ${(lang === 'BN' && flash.title_bn) || flash.title || 'Flash Sale'}<${FlashTimer} endsAt=${flash.ends_at} onEnd=${() => setNowTs(Date.now())} /></span></h3><div class="product-row">${prods.filter((p) => p.flash && p.stock > 0).map((p) => Card(p, true))}</div></section>` : null}
       <div class="catrow">${offerOn ? html`<button class="cat" key="spin" onClick=${() => { if (!user) { say(t('Sign in to spin', 'ঘোরাতে সাইন ইন করুন')); go('account'); return; } setSpinOpen(true); }}>
-        <div class="c" style=${{ background: 'linear-gradient(135deg,#FF6A00,#E5484D)', color: '#fff', opacity: spinRec && !(spinRec.pct > 0 && !spinRec.used) ? 0.6 : 1 }}>${spinRec && spinRec.pct > 0 && !spinRec.used ? html`<b style="font-size:17px">${spinRec.pct}%</b>` : '🎡'}</div>${t('Spin & Win', 'স্পিন & উইন')}</button>` : null}<div class="cats">${cats.map(CatBubble)}</div></div>
+        <div class="c" style=${{ background: 'linear-gradient(135deg,#FF6A00,#E5484D)', color: '#fff', opacity: spinRec && !(spinRec.pct > 0 && !spinRec.used) ? 0.6 : 1 }}>${spinRec && spinRec.pct > 0 && !spinRec.used ? html`<b style="font-size:17px">${spinRec.pct}%</b>` : '🎡'}</div><${CatLabel} text=${t('Spin & Win', 'স্পিন & উইন')} /></button>` : null}<div class="cats">${cats.map(CatBubble)}</div></div>
       ${q ? html`<h3 class="sec">${t('Results', 'ফলাফল')} • ${filtered.length}</h3><div class="grid">${filtered.map((p) => Card(p))}</div>` : cats.map((c) => { const items = prods.filter((p) => p.category === c.name); return items.length ? html`<section key=${c.id}><h3 class="sec">${(lang === 'BN' && c.name_bn) || c.name}<button onClick=${() => { setCatF(c.name); go('categories'); }}>${t('See All', 'সব দেখুন')} ›</button></h3><div class="product-row">${items.map((p) => Card(p, true))}</div></section>` : null })}
       ${!loading && prods.length === 0 && !loadErr ? html`<p class="muted" style="text-align:center">${t('No products yet.', 'এখনও কোনো পণ্য নেই।')}</p>` : null}</div>`;
   } else if (tab === 'categories') {
@@ -893,6 +899,11 @@ function App() {
     ${toast ? html`<div class="toast">${toast}</div>` : null}</div>`;
 }
 
+function CatLabel({ text }) {
+  const r = useRef(null), i = useRef(null);
+  useEffect(() => { const a = r.current, b = i.current; if (!a || !b) return; b.classList.remove('mq'); const d = b.scrollWidth - a.clientWidth; if (d > 2) { b.style.setProperty('--d', -d + 'px'); b.style.animationDuration = Math.max(3, d / 14 + 2) + 's'; b.classList.add('mq'); } }, [text]);
+  return html`<span class="cl" ref=${r}><span ref=${i}>${text}</span></span>`;
+}
 function CbSlider({ imgs }) {
   const ref = useRef(null); const [i, setI] = useState(0);
   useEffect(() => { if (imgs.length < 2) return; const id = setInterval(() => { const el = ref.current; if (!el) return; const n = (Math.round(el.scrollLeft / el.clientWidth) + 1) % imgs.length; el.scrollTo({ left: n * el.clientWidth, behavior: 'smooth' }); }, 4000); return () => clearInterval(id); }, [imgs.length]);
@@ -932,13 +943,13 @@ function CartView({ t, lines, sub, fee, add, inc, dec, pname, cust, user, go, cl
 
   async function place() {
     setErr('');
-    if (cbOn && !slot) return setErr(t('Please choose a delivery slot', 'ডেলিভারির সময় বেছে নিন'));
+    if (cbOn && cbSlots.length && !slot) return setErr(t('Please choose a delivery slot', 'ডেলিভারির সময় বেছে নিন'));
     if (cbOn && cbMin > 0 && sub < cbMin) return setErr(t('City Bazar minimum order is ৳', 'সিটি বাজারে ন্যূনতম অর্ডার ৳') + cbMin);
     setBusy(true);
     const { data, error } = await sb.rpc('place_order', { 
       p_name: name, 
       p_phone: phone, 
-      p_address: cbOn ? addr + '\n[Delivery slot: ' + slot + ']' : addr, 
+      p_address: cbOn && slot ? addr + '\n[Delivery slot: ' + slot + ']' : addr, 
       p_items: lines.map((l) => ({ id: l.id, qty: l.qty, v: l.v })), 
       p_source: (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) ? 'app' : 'web',
       p_coupon: coupon ? coupon.code : null
@@ -968,7 +979,7 @@ function CartView({ t, lines, sub, fee, add, inc, dec, pname, cust, user, go, cl
       <input class="in" placeholder=${t('Full name', 'পুরো নাম')} value=${name} onInput=${(e) => setName(e.target.value)} />
       <input class="in" placeholder="01XXXXXXXXX" inputMode="tel" value=${phone} onInput=${(e) => setPhone(e.target.value)} />
       <textarea class="in" rows="3" placeholder=${t('Full address', 'পূর্ণ ঠিকানা')} value=${addr} onInput=${(e) => setAddr(e.target.value)}></textarea>
-      ${cbOn ? html`<div style="margin-top:8px"><b style="font-size:13px">${t('City Bazar delivery slot', 'সিটি বাজার ডেলিভারির সময়')}</b><div class="chips" style="margin-top:6px">${cbSlots.map((x) => html`<button key=${x} class=${'chip' + (slot === x ? ' on' : '')} onClick=${() => setSlot(x)}>${x}</button>`)}</div></div>` : null}
+      ${cbOn && cbSlots.length ? html`<div style="margin-top:8px"><b style="font-size:13px">${t('City Bazar delivery slot', 'সিটি বাজার ডেলিভারির সময়')}</b><div class="chips" style="margin-top:6px">${cbSlots.map((x) => html`<button key=${x} class=${'chip' + (slot === x ? ' on' : '')} onClick=${() => setSlot(x)}>${x}</button>`)}</div></div>` : null}
       ${!user ? html`<div class="ok" style="background:var(--soft);color:var(--ink)">${t('Not signed in: this order will NOT show in My Orders. Sign in first to track every step.', 'সাইন ইন করা নেই: এই অর্ডার My Orders-এ দেখা যাবে না। প্রতিটি ধাপ দেখতে আগে সাইন ইন করুন।')}<button class="chip" style="margin-top:8px;display:block" onClick=${() => go('account')}>${t('Sign in / Create account', 'সাইন ইন / অ্যাকাউন্ট খুলুন')}</button></div>` : null}
       ${err ? html`<div class="err">${err}</div>` : null}
       <button class="btn" style="margin-top:10px" disabled=${busy} onClick=${place}>${busy ? '…' : t('Place order • Cash on delivery', 'অর্ডার করুন • ক্যাশ অন ডেলিভারি')}</button></div>`}</div>`;

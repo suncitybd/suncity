@@ -178,6 +178,7 @@ async function offersTab(){
  var mr=await S.from("settings").select("value").eq("key","medicine_page").maybeSingle();var mv=null;try{var mvv=mr.data&&mr.data.value;mv=typeof mvv=="string"?JSON.parse(mvv):mvv}catch(e){}
  var cr=await S.from("settings").select("value").eq("key","city_bazar_page").maybeSingle();var cv=null;try{var cvv=cr.data&&cr.data.value;cv=typeof cvv==="string"?JSON.parse(cvv):cvv}catch(e){}
  CB=Object.assign({banner_on:true,title:"",title_bn:"",text:"",text_bn:"",image_url:"",images:null,min_order:0,slots:["Morning 9-12","Noon 12-3","Afternoon 3-6"]},cv||{});
+ if(!Array.isArray(CB.slots_all))CB.slots_all=(CB.slots||[]).map(function(n){return{name:n,on:true}});
  if(!Array.isArray(CB.images))CB.images=CB.image_url?[CB.image_url]:[];
  MED=Object.assign({pharmacy:"",banner_on:true,title:"",title_bn:"",text:"",text_bn:"",image_url:""},mv||{});
  drawOffer()}
@@ -209,7 +210,7 @@ function drawMed(){
   toast("Medicine page saved")}}
 
 var CB=null,CBSEC=[];
-function readCB(){if(!$("cb_t")||!CB)return;CB.banner_on=$("cb_on").checked;CB.title=$("cb_t").value.trim();CB.title_bn=$("cb_tb").value.trim();CB.text=$("cb_x").value.trim();CB.text_bn=$("cb_xb").value.trim();CB.min_order=Number($("cb_m").value)||0;CB.sections=$("cb_c").value.split(",").map(function(x){return x.trim()}).filter(Boolean);CB.slots=$("cb_s").value.split(",").map(function(x){return x.trim()}).filter(Boolean)}
+function readCB(){if(!$("cb_t")||!CB)return;CB.banner_on=$("cb_on").checked;CB.title=$("cb_t").value.trim();CB.title_bn=$("cb_tb").value.trim();CB.text=$("cb_x").value.trim();CB.text_bn=$("cb_xb").value.trim();CB.min_order=Number($("cb_m").value)||0;CB.sections=$("cb_c").value.split(",").map(function(x){return x.trim()}).filter(Boolean);var sn=[].slice.call(document.querySelectorAll("[data-sn]")),so=[].slice.call(document.querySelectorAll("[data-son]"));CB.slots_all=sn.map(function(e,i){return{name:e.value.trim(),on:!!(so[i]&&so[i].checked)}}).filter(function(x){return x.name});CB.slots=CB.slots_all.filter(function(x){return x.on}).map(function(x){return x.name})}
 function drawCB(){
  var el=$("cbbox");if(!el||!CB)return;var m=CB;
  el.innerHTML='<div class="card"><b style="font-size:17px">🥬 City Bazar page</b><p class="mute">Set once. Customers see this banner and these rules on the City Bazar page.</p>'
@@ -220,12 +221,16 @@ function drawCB(){
  +'<label>Banner text (বাংলা)<input id="cb_xb" maxlength="160" value="'+esc(m.text_bn)+'"></label>'
  +'<label>City Bazar categories (comma separated, e.g. Fresh Fish, Fresh Meat, Vegetables)<input id="cb_c" value="'+esc((m.sections||[]).join(", "))+'"></label>'
  +'<label>Minimum order (৳, 0 = none)<input id="cb_m" type="number" min="0" value="'+esc(String(m.min_order||0))+'"></label>'
- +'<label>Delivery slots (comma separated)<input id="cb_s" value="'+esc((m.slots||[]).join(", "))+'"></label>'
+ +'<b style="display:block;margin-top:12px">Delivery slots <span class="mute" style="font-weight:400">(tick = ON, untick = OFF; all OFF = no slot question)</span></b>'
+ +(m.slots_all||[]).map(function(x,i){return '<div class="r" style="margin-top:6px;gap:8px;align-items:center"><label class="cb" style="margin:0"><input type="checkbox" data-son="'+i+'"'+(x.on?" checked":"")+'></label><input data-sn="'+i+'" value="'+esc(x.name)+'" style="flex:1"><button class="btn ghost bad" data-sd="'+i+'" type="button">✕</button></div>'}).join("")
+ +'<button class="btn ghost" id="cb_sa" type="button" style="margin-top:8px">+ Add slot</button>'
  +'<small class="mute">Photos replace the green banner. Many photos slide automatically (best size 1400 x 600).</small>'
  +(m.images||[]).map(function(u,i){return '<div class="r sp" style="margin-top:8px;gap:6px"><img src="'+esc(u)+'" style="width:96px;height:41px;object-fit:cover;border-radius:8px;background:#fff" alt=""><span class="mute">Banner '+(i+1)+'</span><span><button class="btn ghost" data-up="'+i+'" type="button">↑</button> <button class="btn ghost" data-dn="'+i+'" type="button">↓</button> <button class="btn ghost bad" data-rm="'+i+'" type="button">Remove</button></span></div>'}).join("")
  +'<div class="r" style="margin-top:8px"><button class="btn ghost" id="cb_img" type="button">+ Add banner photo(s)</button></div>'
  +'<input type="file" id="cb_f" accept="image/*" multiple style="display:none">'
  +'<button class="btn sun" id="cb_save" style="margin-top:10px">Save City Bazar page</button></div>';
+ $("cb_sa").onclick=function(){readCB();CB.slots_all.push({name:"New slot",on:true});drawCB()};
+ [].forEach.call(el.querySelectorAll("[data-sd]"),function(bt){bt.onclick=function(){readCB();CB.slots_all.splice(+bt.dataset.sd,1);CB.slots=CB.slots_all.filter(function(x){return x.on}).map(function(x){return x.name});drawCB()}});
  $("cb_img").onclick=function(){$("cb_f").click()};
  $("cb_f").onchange=async function(){var fs=[].slice.call(this.files||[]);if(!fs.length)return;readCB();var b=$("cb_img");b.disabled=true;b.textContent="Uploading…";
   try{for(var i=0;i<fs.length;i++){CB.images.push(await upload(fs[i]))}toast("Added. Press Save to publish.")}catch(e){toast(e.message||"Upload failed")}
