@@ -52,7 +52,7 @@ var $=function(i){return document.getElementById(i)},app=$("app"),tab="orders",c
 var STAT=["new","confirmed","packed","on_the_way","delivered","cancelled"];
 var T={
  products:{label:"Products",img:"image_url",order:["created_at",false],title:function(r){return r.name},sub:function(r){return "৳"+r.price+", "+(r.category||"no category")+", stock "+r.stock+(r.active?"":", hidden")+(r.from_main?", from main stock":"")},
-  f:[["name","Name","text"],["name_bn","Name in Bangla (optional)","text"],["description","Description (English)","textarea"],["description_bn","Description (বাংলা)","textarea"],["category","Category","cat"],["price","Price (৳)","number"],["old_price","Old price (৳)","number"],["stock","Stock (in pieces for medicines)","number"],["variants","Pack sizes","variants"],["image_url","Main photo (1000 x 1000, square)","file"],["gallery_images","Additional product photos (1000 x 1000, square)","multi"],["active","Show in shop","bool"]]},
+  f:[["name","Name","text"],["name_bn","Name in Bangla (optional)","text"],["description","Description (English)","textarea"],["description_bn","Description (বাংলা)","textarea"],["category","Category","cat"],["price","Price (৳)","number"],["old_price","Old price (৳)","number"],["stock","Stock (in pieces for medicines)","number"],["variants","Pack sizes","variants"],["section","City Bazar category (only for City Bazar products)","sec"],["fresh","Fresh today tag","bool0"],["out_today","Not available today (City Bazar)","bool0"],["image_url","Main photo (1000 x 1000, square)","file"],["gallery_images","Additional product photos (1000 x 1000, square)","multi"],["active","Show in shop","bool"]]},
  banners:{label:"Banners",img:"image_url",order:["sort",true],title:function(r){return r.title},sub:function(r){return r.subtitle||""},
   f:[["title","Title","text"],["subtitle","Subtitle","text"],["button_text","Button text","text"],["title_bn","Title in Bangla (optional)","text"],["subtitle_bn","Subtitle in Bangla (optional)","text"],["button_bn","Button text in Bangla (optional)","text"],["image_url","Photo (1400 x 600, wide 7:3, optional)","file"],["sort","Position","number"],["active","Show in shop","bool"]]},
  categories:{label:"Categories",img:"icon_url",order:["sort",true],title:function(r){return r.name},sub:function(r){return "Position "+r.sort},
@@ -86,7 +86,7 @@ function shell(){
 function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.2;o.start();setTimeout(function(){o.stop();a.close()},400)}catch(e){}}
 async function show(t){
  tab=t;var keys=["orders","returns","rx","products","banners","categories","offers"];
- var rs=await Promise.all([S.from("orders").select("id",{count:"exact",head:true}).eq("status","new"),S.from("categories").select("name").order("sort"),S.rpc("my_returns"),S.from("prescriptions").select("id",{count:"exact",head:true}).eq("status","pending")]);newCount=rs[0].count||0;var rxCount=rs[3].count||0;var retCount=(rs[2].data||[]).filter(function(x){return x.status=="with_rider"}).length;cats=(rs[1].data||[]).map(function(x){return x.name});
+ var rs=await Promise.all([S.from("orders").select("id",{count:"exact",head:true}).eq("status","new"),S.from("categories").select("name").order("sort"),S.rpc("my_returns"),S.from("prescriptions").select("id",{count:"exact",head:true}).eq("status","pending"),S.from("settings").select("value").eq("key","city_bazar_page").maybeSingle()]);try{var cbv=rs[4].data&&rs[4].data.value;cbv=typeof cbv==="string"?JSON.parse(cbv):cbv;CBSEC=(cbv&&cbv.sections)||[]}catch(e){}newCount=rs[0].count||0;var rxCount=rs[3].count||0;var retCount=(rs[2].data||[]).filter(function(x){return x.status=="with_rider"}).length;cats=(rs[1].data||[]).map(function(x){return x.name});
  var nsl=$("nav").scrollLeft;$("nav").innerHTML=keys.map(function(k){return '<button data-t="'+k+'" class="'+(k==t?"on":"")+'">'+(k=="orders"?"Orders":k=="returns"?"Returns":k=="rx"?"Rx":k=="offers"?"Offers":T[k].label)+(k=="orders"&&newCount?'<span class="b">'+newCount+'</span>':"")+(k=="returns"&&retCount?'<span class="b">'+retCount+'</span>':"")+(k=="rx"&&rxCount?'<span class="b">'+rxCount+'</span>':"")+'</button>'}).join("");
  [].forEach.call($("nav").children,function(b){b.onclick=function(){show(b.dataset.t)}});$("nav").scrollLeft=nsl;var onb=$("nav").querySelector(".on");if(onb&&onb.scrollIntoView)onb.scrollIntoView({inline:"nearest",block:"nearest"});
  
@@ -176,6 +176,9 @@ async function offersTab(){
  FL=(fo&&fo.items)?fo:{active:false,title:"Flash Sale",title_bn:"ফ্ল্যাশ সেল",ends_at:"",items:[]};
  var pr=await S.from("products").select("id,name,price").eq("active",true).order("name");FLP=pr.data||[];
  var mr=await S.from("settings").select("value").eq("key","medicine_page").maybeSingle();var mv=null;try{var mvv=mr.data&&mr.data.value;mv=typeof mvv=="string"?JSON.parse(mvv):mvv}catch(e){}
+ var cr=await S.from("settings").select("value").eq("key","city_bazar_page").maybeSingle();var cv=null;try{var cvv=cr.data&&cr.data.value;cv=typeof cvv==="string"?JSON.parse(cvv):cvv}catch(e){}
+ CB=Object.assign({banner_on:true,title:"",title_bn:"",text:"",text_bn:"",image_url:"",images:null,min_order:0,slots:["Morning 9-12","Noon 12-3","Afternoon 3-6"]},cv||{});
+ if(!Array.isArray(CB.images))CB.images=CB.image_url?[CB.image_url]:[];
  MED=Object.assign({pharmacy:"",banner_on:true,title:"",title_bn:"",text:"",text_bn:"",image_url:""},mv||{});
  drawOffer()}
 var MED=null;
@@ -204,6 +207,36 @@ function drawMed(){
   btn.disabled=false;btn.textContent="Save Medicine page";
   if(w.error)return toast(w.error.message);
   toast("Medicine page saved")}}
+
+var CB=null,CBSEC=[];
+function readCB(){if(!$("cb_t")||!CB)return;CB.banner_on=$("cb_on").checked;CB.title=$("cb_t").value.trim();CB.title_bn=$("cb_tb").value.trim();CB.text=$("cb_x").value.trim();CB.text_bn=$("cb_xb").value.trim();CB.min_order=Number($("cb_m").value)||0;CB.sections=$("cb_c").value.split(",").map(function(x){return x.trim()}).filter(Boolean);CB.slots=$("cb_s").value.split(",").map(function(x){return x.trim()}).filter(Boolean)}
+function drawCB(){
+ var el=$("cbbox");if(!el||!CB)return;var m=CB;
+ el.innerHTML='<div class="card"><b style="font-size:17px">🥬 City Bazar page</b><p class="mute">Set once. Customers see this banner and these rules on the City Bazar page.</p>'
+ +'<label class="cb"><input type="checkbox" id="cb_on"'+(m.banner_on?" checked":"")+'>Show City Bazar banner</label>'
+ +'<label>Banner title (English)<input id="cb_t" maxlength="80" value="'+esc(m.title)+'"></label>'
+ +'<label>Banner title (বাংলা)<input id="cb_tb" maxlength="80" value="'+esc(m.title_bn)+'"></label>'
+ +'<label>Banner text (English)<input id="cb_x" maxlength="160" value="'+esc(m.text)+'"></label>'
+ +'<label>Banner text (বাংলা)<input id="cb_xb" maxlength="160" value="'+esc(m.text_bn)+'"></label>'
+ +'<label>City Bazar categories (comma separated, e.g. Fresh Fish, Fresh Meat, Vegetables)<input id="cb_c" value="'+esc((m.sections||[]).join(", "))+'"></label>'
+ +'<label>Minimum order (৳, 0 = none)<input id="cb_m" type="number" min="0" value="'+esc(String(m.min_order||0))+'"></label>'
+ +'<label>Delivery slots (comma separated)<input id="cb_s" value="'+esc((m.slots||[]).join(", "))+'"></label>'
+ +'<small class="mute">Photos replace the green banner. Many photos slide automatically (best size 1400 x 600).</small>'
+ +(m.images||[]).map(function(u,i){return '<div class="r sp" style="margin-top:8px;gap:6px"><img src="'+esc(u)+'" style="width:96px;height:41px;object-fit:cover;border-radius:8px;background:#fff" alt=""><span class="mute">Banner '+(i+1)+'</span><span><button class="btn ghost" data-up="'+i+'" type="button">↑</button> <button class="btn ghost" data-dn="'+i+'" type="button">↓</button> <button class="btn ghost bad" data-rm="'+i+'" type="button">Remove</button></span></div>'}).join("")
+ +'<div class="r" style="margin-top:8px"><button class="btn ghost" id="cb_img" type="button">+ Add banner photo(s)</button></div>'
+ +'<input type="file" id="cb_f" accept="image/*" multiple style="display:none">'
+ +'<button class="btn sun" id="cb_save" style="margin-top:10px">Save City Bazar page</button></div>';
+ $("cb_img").onclick=function(){$("cb_f").click()};
+ $("cb_f").onchange=async function(){var fs=[].slice.call(this.files||[]);if(!fs.length)return;readCB();var b=$("cb_img");b.disabled=true;b.textContent="Uploading…";
+  try{for(var i=0;i<fs.length;i++){CB.images.push(await upload(fs[i]))}toast("Added. Press Save to publish.")}catch(e){toast(e.message||"Upload failed")}
+  drawCB()};
+ [].forEach.call(el.querySelectorAll("[data-rm],[data-up],[data-dn]"),function(bt){bt.onclick=function(){readCB();var d=bt.dataset,A=CB.images;
+  if(d.rm!=null)A.splice(+d.rm,1);else{var i=+(d.up!=null?d.up:d.dn),j=d.up!=null?i-1:i+1;if(j>=0&&j<A.length){var x=A[i];A[i]=A[j];A[j]=x}}drawCB()}});
+ $("cb_save").onclick=async function(){readCB();var btn=this;btn.disabled=true;btn.textContent="Saving…";
+  CB.image_url=(CB.images&&CB.images[0])||"";var w=await S.from("settings").upsert({key:"city_bazar_page",value:JSON.stringify(CB)},{onConflict:"key"});
+  btn.disabled=false;btn.textContent="Save City Bazar page";
+  if(w.error)return toast(w.error.message);
+  CB.image_url=(CB.images&&CB.images[0])||"";CBSEC=CB.sections||[];toast("City Bazar page saved")}}
 
 var FL=null,FLP=[];
 function pad2(n){return(n<10?"0":"")+n}
@@ -242,11 +275,11 @@ function drawFlash(){
 function readOffer(){
  var o=OFR;o.title=$("of_t").value.trim();o.title_bn=$("of_tb").value.trim();o.active=$("of_a").checked;
  o.slices=o.slices.map(function(x,i){return{label:$("sl_"+i).value.trim(),pct:+$("sp_"+i).value||0,chance:+$("sc_"+i).value||0}})}
-function drawOffer(){drawOffer0();drawMed()}
+function drawOffer(){drawOffer0();drawMed();drawCB()}
 function drawOffer0(){
  if($("fl_t"))readFlash();
  var o=OFR,tot=o.slices.reduce(function(a,x){return a+(+x.chance||0)},0)||1;
- $("main").innerHTML='<div id="medbox"></div><div class="card"><b style="font-size:17px">Spin &amp; Win offer</b><p class="mute">Each customer can spin once per offer. The prize is a % discount on the next order. Chance numbers are relative: 30, 40, 30 means 30%, 40%, 30%. Use 0% discount for a "Try again" slice.</p>'
+ $("main").innerHTML='<div id="medbox"></div><div id="cbbox"></div><div class="card"><b style="font-size:17px">Spin &amp; Win offer</b><p class="mute">Each customer can spin once per offer. The prize is a % discount on the next order. Chance numbers are relative: 30, 40, 30 means 30%, 40%, 30%. Use 0% discount for a "Try again" slice.</p>'
  +'<label class="cb"><input type="checkbox" id="of_a"'+(o.active?" checked":"")+'>Offer is ON (shows the Spin button in Suncity)</label>'
  +'<label>Title (English)<input id="of_t" value="'+esc(o.title)+'"></label><label>Title (বাংলা)<input id="of_tb" value="'+esc(o.title_bn)+'"></label></div>'
  +'<div class="card"><b>Wheel slices</b>'+o.slices.map(function(x,i){
@@ -344,7 +377,9 @@ function form(row,mainSel){
   else if(f[2]=="variants")h='<div class="card" style="background:var(--bg)"><b>Pack sizes (medicines)</b><small class="mute">Leave empty for normal products. Stock is counted in pieces. Example: 1 Piece = 1 pc, 1 Strip = 10 pcs, 1 Box = 100 pcs. The customer picks a size when pressing +.</small><div id="f_variants">'+(row&&Array.isArray(row.variants)?row.variants:[]).map(vrow).join("")+'</div><button class="btn ghost" type="button" id="f_vadd">+ Add pack size</button></div>';
   else if(f[2]=="file")h='<label>'+f[1]+(v?'<img class="th" style="width:96px;height:96px" src="'+esc(v)+'" alt="">':"")+'<input type="file" accept="image/*" id="f_'+k+'"></label>';
   else if(f[2]=="multi"){var oldImgs=row?(Array.isArray(row.images)?row.images.map(function(x){return typeof x==="string"?x:(x&& (x.url||x.image_url))}).filter(Boolean):Array.isArray(row.image_urls)?row.image_urls.filter(function(x){return typeof x==="string"}):[]):[];h='<label>'+f[1]+'<small class="mute">Select multiple photos at once. Existing photos are kept; new ones are added.</small>'+(oldImgs.length?'<div class="r" style="flex-wrap:wrap">'+oldImgs.map(function(u){return '<img class="th" style="width:64px;height:64px" src="'+esc(u)+'" alt="">' }).join("")+'</div>':'')+'<input type="file" accept="image/*" id="f_'+k+'" multiple></label>';}
+  else if(f[2]=="bool0")h='<label class="cb"><input type="checkbox" id="f_'+k+'"'+(row&&v?" checked":"")+'>'+f[1]+'</label>';
   else if(f[2]=="bool")h='<label class="cb"><input type="checkbox" id="f_'+k+'"'+(!row||v?" checked":"")+'>'+f[1]+'</label>';
+  else if(f[2]=="sec"){var sl=CBSEC.slice();if(v&&sl.indexOf(v)<0)sl.push(v);h='<label>'+f[1]+'<select id="f_'+k+'"><option value="">None</option>'+sl.map(function(n){return '<option'+(n==v?" selected":"")+'>'+esc(n)+'</option>'}).join("")+'</select></label>'}
   else if(f[2]=="cat")h='<label>'+f[1]+'<select id="f_'+k+'"><option value="">None</option>'+cats.map(function(n){return '<option'+(n==v?" selected":"")+'>'+esc(n)+'</option>'}).join("")+'</select></label>';
   else if(f[2]=="textarea")h='<label>'+f[1]+'<textarea id="f_'+k+'" rows="4">'+esc(v)+'</textarea></label>';
   else h='<label>'+f[1]+'<input id="f_'+k+'" type="'+f[2]+'" value="'+esc(v)+'"></label>';
@@ -372,7 +407,7 @@ function form(row,mainSel){
     if(f[2]=="variants"){if(!mainSel)o.variants=readVariants(e);continue}
     if(f[2]=="file"){if(e.files[0])o[f[0]]=await upload(e.files[0])}
     else if(f[2]=="multi"){var previous=row?(Array.isArray(row.images)?row.images.map(function(x){return typeof x==="string"?x:(x&&(x.url||x.image_url))}).filter(Boolean):Array.isArray(row.image_urls)?row.image_urls.filter(function(x){return typeof x==="string"}):[]):[];var added=[];for(var file of Array.from(e.files||[]))added.push(await upload(file));var all=previous.concat(added);if(all.length){o.images=all;o.image_url=o.image_url||all[0]}}
-    else if(f[2]=="bool")o[f[0]]=e.checked;
+    else if(f[2]=="bool"||f[2]=="bool0")o[f[0]]=e.checked;
     else if(f[2]=="number")o[f[0]]=e.value===""?null:Number(e.value);
     else o[f[0]]=e.value.trim()||null}
    if(tab=="products"&&(!o.name||o.price==null))throw new Error("Name and price are required.");

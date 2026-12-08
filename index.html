@@ -101,6 +101,14 @@ h3.sec button{font-size:12px;color:var(--orange);font-weight:700}
 .add{margin:0 10px 10px;background:var(--orange);color:#fff;border-radius:99px;padding:8px;font-weight:700;font-size:13px}.add:disabled{background:var(--line);color:var(--muted)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.chips::-webkit-scrollbar{display:none}
 .chip{white-space:nowrap;border-radius:99px;padding:7px 14px;font-size:12px;font-weight:700;background:var(--card);border:1px solid var(--line)}.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+.cbs-wrap{position:relative;margin-top:12px}.cbs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:22px;scrollbar-width:none}.cbs::-webkit-scrollbar{display:none}.cbs-i{min-width:100%;scroll-snap-align:start;aspect-ratio:7/3;background:#fff}.cbs-i img{width:100%;height:100%;object-fit:contain}.cbs-d{display:flex;justify-content:center;gap:5px;margin-top:6px}.cbs-d span{width:6px;height:6px;border-radius:50%;background:var(--line)}.cbs-d span.on{background:#16a34a;width:16px;border-radius:99px}
+.cartbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:406px;z-index:31;display:flex;align-items:center;gap:10px;background:#16a34a;color:#fff;border-radius:99px;padding:6px 8px 6px 8px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.cb-th{display:flex;overflow-x:auto;max-width:170px;padding-right:14px;scrollbar-width:none;flex:none}.cb-th::-webkit-scrollbar{display:none}.cb-th span{width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid #16a34a;margin-right:-12px;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center}.cb-th span img{width:100%;height:100%;object-fit:cover}
+.cb-t{display:flex;flex-direction:column;text-align:left;margin-left:4px;flex:none;font-size:12px;line-height:1.2}.cb-t i{font-style:normal;opacity:.9}.cb-v{margin-left:auto;font-weight:800;font-size:14px;padding:0 8px}
+.fresh{display:inline-block;font-size:10px;font-weight:700;color:#166534;background:#dcfce7;border-radius:99px;padding:1px 7px;margin-top:3px}
+.cb-banner{background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;padding:20px;border-radius:22px;margin-bottom:12px}.cb-banner h2{margin:0;font-size:20px}.cb-banner p{margin:6px 0 0;font-size:12px;opacity:.92}
+main{padding-bottom:150px}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 30px rgba(15,35,64,.15)}
 nav div{max-width:430px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
 nav button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:700;color:var(--muted);position:relative}
@@ -217,6 +225,52 @@ header{padding-bottom:6px}
 .bill-actions{display:flex;gap:8px;margin-top:10px}.bill-actions .btn{padding:11px}
 .fly{position:fixed;z-index:10000;pointer-events:none;border-radius:16px;background-color:rgba(255,255,255,.9);background-size:contain;background-position:center;background-repeat:no-repeat;box-shadow:0 10px 24px rgba(0,0,0,.28);will-change:transform,opacity}
 .vopt{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px}
+
+nav{background:rgba(255,255,255,.7)!important;background:color-mix(in srgb,var(--card) 70%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border-top:1px solid rgba(255,255,255,.55)!important;box-shadow:0 -6px 24px rgba(15,35,64,.08)!important}
+nav button{color:#1f2937!important}nav button.on{color:var(--orange)!important}
+.off{background:rgba(255,255,255,.72)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.85);color:#111!important;text-shadow:0 1px 0 rgba(255,255,255,.7);box-shadow:0 3px 10px rgba(0,0,0,.14)!important}
+.quick-qty{background:rgba(255,255,255,.74)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);color:#111!important;box-shadow:0 4px 14px rgba(0,0,0,.2)!important}
+.quick-qty button,.quick-qty b{color:#111!important}.quick-qty button{font-weight:400}
+
+nav{background:rgba(255,255,255,.86)!important;background:color-mix(in srgb,var(--card) 86%,transparent)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-top:1px solid rgba(0,0,0,.08)!important;box-shadow:0 -4px 20px rgba(15,35,64,.12)!important}
+nav button{color:#000!important;font-weight:800!important;opacity:1!important}nav button .i,nav button span{opacity:1!important;filter:none!important}nav button.on{color:var(--orange)!important}
+.off{background:rgba(255,255,255,.93)!important;border:1px solid rgba(0,0,0,.1)!important;color:#000!important;font-weight:800!important;text-shadow:none!important;box-shadow:0 3px 10px rgba(0,0,0,.18)!important}
+.quick-qty{background:rgba(255,255,255,.94)!important;border:1px solid rgba(0,0,0,.12)!important;color:#000!important;box-shadow:0 4px 14px rgba(0,0,0,.28)!important}
+.quick-qty button,.quick-qty b{color:#000!important;font-weight:800!important}.quick-qty button{font-size:19px!important}
+
+nav{left:50%!important;right:auto!important;transform:translateX(-50%);width:calc(100% - 24px);max-width:406px;bottom:calc(10px + env(safe-area-inset-bottom))!important;border-radius:30px;background:rgba(255,255,255,.32)!important;background:color-mix(in srgb,var(--card) 32%,transparent)!important;-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);border:1px solid rgba(255,255,255,.7)!important;box-shadow:0 8px 28px rgba(15,35,64,.22),inset 0 1px 0 rgba(255,255,255,.8)!important}
+nav div{padding:8px 6px 8px!important}
+nav button{color:#000!important;font-weight:800!important;text-shadow:0 0 6px rgba(255,255,255,.95),0 0 2px rgba(255,255,255,.9)}
+nav button.on{color:var(--orange)!important}
+.cartbar{bottom:calc(94px + env(safe-area-inset-bottom))!important}
+main{padding-bottom:180px!important}
+
+.prow{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px}
+.prow .pbp{text-align:left;padding:0;margin:0;flex:1;min-width:0}
+.wish-btn.wb2{position:static!important;flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;color:#111;background:rgba(255,255,255,.94);border:1px solid rgba(0,0,0,.12);box-shadow:0 3px 10px rgba(0,0,0,.16)}
+.wish-btn.wb2.on{color:#e11d48}
+.pb2{padding:0 10px}
+.card .add{margin:8px 10px 10px!important;background:#fff!important;color:var(--orange)!important;border:1.5px solid var(--orange);border-radius:99px;padding:8px;font-weight:800;width:calc(100% - 20px)}
+.card .add.off0{color:#9ca3af!important;border-color:#d1d5db;background:#f3f4f6!important}
+.stp{margin:8px 10px 10px;height:38px;border-radius:99px;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:space-between;overflow:hidden}
+.stp button{width:44px;height:38px;color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center}.stp button:disabled{opacity:.45}
+.stp b,.stp-n{font-weight:800;font-size:14px;color:#fff}
+
+.card{padding-bottom:10px}
+.card .add{margin:10px 10px 0!important;width:calc(100% - 20px)!important;height:44px;padding:0!important;border-radius:10px!important;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:800;box-sizing:border-box}
+.card .add .bolt{font-size:15px}
+.stp{margin:10px 10px 0!important;height:44px!important;border-radius:10px!important;box-sizing:border-box}
+.stp button{height:44px!important;width:56px!important}
+
+.card{height:258px!important;display:flex!important;flex-direction:column;overflow:hidden;padding-bottom:0!important}
+.card .pimg{aspect-ratio:auto!important;height:auto!important;flex:1 1 0;min-height:0}
+.card .pb,.card .prow,.card .pb2{flex:none}
+.card .add{margin:0 5px 5px!important;width:calc(100% - 10px)!important;height:33px!important;border-radius:8px!important;font-size:13px!important;flex:none;margin-top:auto!important}
+.card .add .bolt{font-size:13px}
+.stp{margin:0 5px 5px!important;height:33px!important;border-radius:8px!important;flex:none;margin-top:auto!important}
+.stp button{height:33px!important;width:48px!important;font-size:20px!important}
+.stp b,.stp-n{font-size:13px}
+.card .pb2:empty{display:none}
 </style>
 </head>
 <body>
@@ -247,10 +301,10 @@ const parseKey = (k) => { const s = String(k), i = s.indexOf('~'); return i < 0 
 // ===== V4: product flies into the cart like a small shadow =====
 function flyToCart(el, url) {
   try {
-    const target = document.querySelector('nav button:nth-child(3) .i') || document.querySelector('nav button:nth-child(3)');
+    const tEl = document.querySelector('.cartbar .cb-th') || document.querySelector('.cartbar');
     const src = el && (el.closest('.card') ? el.closest('.card').querySelector('.pimg') : el.closest('.vopt') || document.querySelector('.big') || el);
-    if (!target || !src || !src.animate) return;
-    const a = src.getBoundingClientRect(), b = target.getBoundingClientRect();
+    if (!src || !src.animate) return;
+    const a = src.getBoundingClientRect(); const b = tEl ? tEl.getBoundingClientRect() : { left: window.innerWidth / 2 - 100, top: window.innerHeight - 112, width: 40, height: 40 }; const target = tEl || document.querySelector('nav');
     if (!a.width || !b.width) return;
     const size = Math.max(48, Math.min(a.width, a.height, 96));
     const g = document.createElement('div'); g.className = 'fly';
@@ -588,7 +642,7 @@ function App() {
         sb.from('settings').select('*'),
       ]);
       if (c.error || p.error) throw new Error((c.error || p.error).message);
-      setCats(c.data || []); setProds(p.data || []); setBanners((b.data || [])); 
+      setCats(c.data || []); setProds((p.data || []).map((x) => x.out_today ? { ...x, stock: 0 } : x)); setBanners((b.data || [])); 
       const m = {}; (s.data || []).forEach((r) => { m[r.key] = r.value; }); setSettings(m);
       setLoadErr('');
     } catch (e) { setLoadErr(e.message || 'Could not load'); }
@@ -645,6 +699,12 @@ function App() {
   const fee = dc > 0 && !(free > 0 && sub >= free) ? dc : 0;
   const discount = coupon && sub >= (coupon.min_order || 0) ? Number(coupon.discount) : 0;
   let offer = null; try { const ov = settings.spin_offer; offer = typeof ov === 'string' ? JSON.parse(ov) : ov; } catch (e) {}
+  const [secF, setSecF] = useState(null);
+  let cb = {}; try { const cv = settings.city_bazar_page; cb = (typeof cv === 'string' ? JSON.parse(cv) : cv) || {}; } catch (e) {}
+  const cbSlots = Array.isArray(cb.slots) && cb.slots.length ? cb.slots : ['Morning 9-12', 'Noon 12-3', 'Afternoon 3-6'];
+  const cbSecs = (Array.isArray(cb.sections) && cb.sections.length) ? cb.sections : [...new Set(prods.filter((p) => p.category === 'City Bazar' && p.section).map((p) => p.section))];
+  const cbImgs = (Array.isArray(cb.images) ? cb.images : (cb.image_url ? [cb.image_url] : [])).filter(Boolean);
+  const hasCB = lines.some((l) => { const pr = prods.find((x) => x.id === l.id); return pr && pr.category === 'City Bazar'; });
   let med = {}; try { const mv = settings.medicine_page; med = (typeof mv === 'string' ? JSON.parse(mv) : mv) || {}; } catch (e) {}
   const offerOn = !!(offer && offer.active && Array.isArray(offer.slices) && offer.slices.length >= 2);
   const offerId = offerOn ? String(offer.id) : '';
@@ -664,7 +724,6 @@ function App() {
     if (cur >= p.stock) return say(t('Cannot add more of this item', 'এর বেশি যোগ করা যাচ্ছে না')); 
     setCart({ ...cart, [p.id]: cur + 1 }); 
     flyToCart(el, productImages(p)[0] || p.image_url);
-    say(t('Added to cart', 'কার্টে যোগ হয়েছে')); 
   };
   // + button inside the cart (works for normal items and pack sizes)
   const inc = (l) => {
@@ -678,7 +737,6 @@ function App() {
     const key = p.id + '~' + i;
     setCart({ ...cart, [key]: (cart[key] || 0) + 1 });
     flyToCart(el, productImages(p)[0] || p.image_url);
-    say(t('Added to cart', 'কার্টে যোগ হয়েছে'));
     setVariantProduct(null);
   };
 
@@ -693,18 +751,18 @@ function App() {
     .filter((x) => typeof x === 'string' && x.trim()))];
 
   const filtered = prods.filter((p) => (catF === 'All' || p.category === catF) && (pname(p) + p.name).toLowerCase().includes(q.toLowerCase()));
-  const go = (k) => { setSel(null); setTab(k); window.scrollTo(0, 0); };
+  const go = (k) => { setSel(null); setSecF(null); if (k === 'medicine' || k === 'citybazar') { setCatF(k === 'medicine' ? 'Medicine' : 'City Bazar'); k = 'categories'; } setTab(k); window.scrollTo(0, 0); };
   const openRx = () => { if (!user) { say(t('Sign in to upload a prescription', 'প্রেসক্রিপশন দিতে সাইন ইন করুন')); go('account'); return; } if (!cust) { say(t('Please wait a moment and try again', 'একটু অপেক্ষা করে আবার চেষ্টা করুন')); return; } setRxOpen(true); };
 
   const Card = (p, compact = false) => html`<article class=${"card" + (compact ? " compact" : "")} key=${p.id}>
     <div class="pimg">
       <button class="image-open" aria-label=${pname(p)} onClick=${() => { setSel(p.id); setGalleryIndex(0); setLightboxOpen(false); window.scrollTo(0, 0); }}><${Img} src=${productImages(p)[0] || p.image_url} fallback=${CAT_ICON[p.category] || '🧴'} /></button>
-      <button class=${'wish-btn' + (wish.has(p.id) ? ' on' : '')} aria-label="wishlist" onClick=${async (e) => { e.stopPropagation(); if (!user) { say(t('Sign in to use wishlist', 'উইশলিস্টে রাখতে সাইন ইন করুন')); return; } const ok = await wish.toggle(p.id); if (ok) say(wish.has(p.id) ? t('Removed', 'সরানো হয়েছে') : t('Added to wishlist', 'উইশলিস্টে যোগ হয়েছে')); }}>${wish.has(p.id) ? '♥' : '♡'}</button>
-      ${p.old_price > p.price ? html`<span class="off">-${Math.round((1 - p.price / p.old_price) * 100)}%</span>` : null}${compact ? html`<span class="quick-qty">${unitsInCart(p.id) > 0 ? (hasV(p) ? html`<b>${unitsInCart(p.id)}</b>` : html`<button aria-label=${t('Decrease quantity', 'পরিমাণ কমান')} onClick=${() => dec(p.id)}>−</button><b>${cart[p.id]}</b>`) : null}<button aria-label=${t('Add to cart', 'কার্টে যোগ করুন')} disabled=${p.stock <= 0 || (!hasV(p) && (cart[p.id] || 0) >= p.stock)} onClick=${(e) => add(p, e.currentTarget)}>+</button></span>` : null}</div>
-    <button class="pb" style="text-align:left;width:100%" onClick=${() => { setSel(p.id); setGalleryIndex(0); setLightboxOpen(false); window.scrollTo(0, 0); }}><div class="pn">${pname(p)}</div>
-      <div class="pr">${hasV(p) ? html`<span style="font-size:11px;font-weight:600;color:var(--muted)">${t('From', 'শুরু')} </span>` : null}৳${hasV(p) ? Math.min(...p.variants.map((v) => Number(v.price))) : p.price}${!hasV(p) && p.old_price > p.price ? html`<s>৳${p.old_price}</s>` : null}</div>
-      ${p.stock <= 0 ? html`<div class="low">${t('Out of stock', 'স্টক শেষ')}</div>` : null}
-    </button>${compact ? null : html`<button class="add" aria-label=${t('Add to cart', 'কার্টে যোগ করুন')} disabled=${p.stock <= 0} onClick=${(e) => add(p, e.currentTarget)}>${hasV(p) ? t('Select unit', 'সাইজ নির্বাচন') : t('Add to cart', 'কার্টে যোগ করুন')}</button>`}</article>`;
+      ${p.old_price > p.price ? html`<span class="off">-${Math.round((1 - p.price / p.old_price) * 100)}%</span>` : null}</div>
+    <button class="pb" style="text-align:left;width:100%" onClick=${() => { setSel(p.id); setGalleryIndex(0); setLightboxOpen(false); window.scrollTo(0, 0); }}><div class="pn">${pname(p)}</div></button>
+    <div class="prow"><button class="pr pbp" onClick=${() => { setSel(p.id); setGalleryIndex(0); setLightboxOpen(false); window.scrollTo(0, 0); }}>${hasV(p) ? html`<span style="font-size:11px;font-weight:600;color:var(--muted)">${t('From', 'শুরু')} </span>` : null}৳${hasV(p) ? Math.min(...p.variants.map((v) => Number(v.price))) : p.price}${!hasV(p) && p.old_price > p.price ? html`<s>৳${p.old_price}</s>` : null}</button>
+      <button class=${'wish-btn wb2' + (wish.has(p.id) ? ' on' : '')} aria-label="wishlist" onClick=${async (e) => { e.stopPropagation(); if (!user) { say(t('Sign in to use wishlist', 'উইশলিস্টে রাখতে সাইন ইন করুন')); return; } const ok = await wish.toggle(p.id); if (ok) say(wish.has(p.id) ? t('Removed', 'সরানো হয়েছে') : t('Added to wishlist', 'উইশলিস্টে যোগ হয়েছে')); }}>${wish.has(p.id) ? '♥' : '♡'}</button></div>
+    <div class="pb2">${p.fresh && p.stock > 0 ? html`<div class="fresh">🌿 ${t('Fresh today', 'আজকের তাজা')}</div>` : null}
+      ${p.stock <= 0 ? html`<div class="low">${t('Out of stock', 'স্টক শেষ')}</div>` : null}</div>${p.stock <= 0 ? html`<button class="add off0" disabled>${t('Out of stock', 'স্টক শেষ')}</button>` : unitsInCart(p.id) > 0 ? html`<div class="stp">${hasV(p) ? html`<span class="stp-n">${unitsInCart(p.id)} ${t('in cart', 'কার্টে')}</span>` : html`<button aria-label=${t('Decrease quantity', 'পরিমাণ কমান')} onClick=${() => dec(p.id)}>−</button><b>${cart[p.id]}</b>`}<button aria-label=${t('Add to cart', 'কার্টে যোগ করুন')} disabled=${!hasV(p) && (cart[p.id] || 0) >= p.stock} onClick=${(e) => add(p, e.currentTarget)}>+</button></div>` : html`<button class="add" aria-label=${t('Add to cart', 'কার্টে যোগ করুন')} onClick=${(e) => add(p, e.currentTarget)}>${hasV(p) ? t('Select unit', 'সাইজ নির্বাচন') : html`<span class="bolt">⚡</span> ADD`}</button>`}</article>`;
 
   const CatBubble = (c) => html`<button class="cat" key=${c.id} onClick=${() => { setCatF(c.name); go('categories'); }}>
     <div class="c" style=${{ background: c.bg || '#fff' }}><${Img} src=${c.icon_url} fallback=${CAT_ICON[c.name] || '🛍️'} /></div>${c.name}</button>`;
@@ -780,18 +838,21 @@ function App() {
       ${!loading && prods.length === 0 && !loadErr ? html`<p class="muted" style="text-align:center">${t('No products yet.', 'এখনও কোনো পণ্য নেই।')}</p>` : null}</div>`;
   } else if (tab === 'categories') {
     body = html`<div class=${catF === 'Medicine' ? 'med-theme' : ''}><h1 style="font-size:22px;margin:0 0 10px">${catF === 'Medicine' && med.pharmacy ? med.pharmacy : t('Categories', 'ক্যাটাগরি')}</h1>
-      <div class="chips">${['All', ...cats.map((c) => c.name)].map((n) => html`<button key=${n} class=${'chip' + (catF === n ? ' on' : '')} onClick=${() => setCatF(n)}>${n === 'All' ? t('All', 'সব') : n}</button>`)}</div>
+      <div class="chips">${catF === 'City Bazar' ? ['All', ...cbSecs].map((n) => html`<button key=${n} class=${'chip' + ((n === 'All' ? !secF : secF === n) ? ' on' : '')} onClick=${() => setSecF(n === 'All' ? null : n)}>${n === 'All' ? t('All', 'সব') : n}</button>`) : ['All', ...cats.map((c) => c.name)].map((n) => html`<button key=${n} class=${'chip' + (catF === n ? ' on' : '')} onClick=${() => setCatF(n)}>${n === 'All' ? t('All', 'সব') : n}</button>`)}</div>
       ${catF === 'Medicine' ? html`${med.banner_on === false ? null : med.image_url ? html`<div class="bannerimg" style="margin-top:12px"><${Img} src=${med.image_url} fallback=${null} /></div>` : html`<div class="med-banner" style="margin-top:12px"><h2>${(lang === 'BN' && med.title_bn) || med.title || t('Medicine Offer', 'ঔষধ অফার')}</h2><p>${(lang === 'BN' && med.text_bn) || med.text || t('Flat 25% OFF on your first order. Use code: HEALTH25', 'প্রথম অর্ডারে ২৫% ছাড়। ব্যবহার করুন: HEALTH25')}</p></div>`}<button class="med-upload" onClick=${openRx}>📷 ${t('Upload Rx', 'প্রেসক্রিপশন আপলোড')}</button>` : null}
-      <h3 class="sec">${catF === 'All' ? t('All', 'সব') : catF} • ${filtered.length}</h3>
-      <div class="grid">${filtered.map(Card)}</div>
+      ${catF === 'City Bazar' ? html`${cb.banner_on === false ? null : cbImgs.length ? html`<${CbSlider} imgs=${cbImgs} />` : html`<div class="cb-banner" style="margin-top:12px"><h2>${(lang === 'BN' && cb.title_bn) || cb.title || t('City Bazar', 'সিটি বাজার')}</h2><p>${(lang === 'BN' && cb.text_bn) || cb.text || t('Fresh fish, meat and groceries at your door', 'তাজা মাছ, মাংস ও বাজার আপনার দরজায়')}</p></div>`}
+        <p class="muted" style="font-size:11px;margin:6px 0">⚖ ${t('Weight of fresh items may vary about ±5%.', 'তাজা পণ্যের ওজন ±৫% কম-বেশি হতে পারে।')}</p>
+        ${q ? null : secF ? html`<div><h3 class="sec">${secF}</h3><div class="grid">${filtered.filter((p) => (p.section || 'More') === secF).map(Card)}</div></div>` : [...new Set([...cbSecs, 'More'])].filter((sc) => filtered.some((p) => (p.section || 'More') === sc)).map((sc) => html`<section key=${sc}><h3 class="sec">${sc}<button onClick=${() => setSecF(sc)}>${t('View all', 'সব দেখুন')} ›</button></h3><div class="product-row">${filtered.filter((p) => (p.section || 'More') === sc).map((p) => Card(p, true))}</div></section>`)}` : null}
+      ${catF === 'City Bazar' && !q ? null : html`<h3 class="sec">${catF === 'All' ? t('All', 'সব') : catF} • ${filtered.length}</h3>
+      <div class="grid">${filtered.map(Card)}</div>`}
       ${filtered.length === 0 ? html`<p class="muted" style="text-align:center">${t('No products here yet.', 'এখানে এখনও পণ্য নেই।')}</p>` : null}</div>`;
   } else if (tab === 'cart') {
-    body = html`<${CartView} t=${t} lines=${lines} sub=${sub} fee=${fee} add=${add} inc=${inc} dec=${dec} pname=${pname} cust=${cust} user=${user} go=${go} clear=${() => setCart({})} reload=${loadShop} coupon=${coupon} setCoupon=${setCoupon} discount=${discount} spinDisc=${spinDisc} spinPct=${spinPct} walletUse=${walletUse} onOrdered=${() => { loadSpin(); loadWallet(); }} />`;
+    body = html`<${CartView} t=${t} lines=${lines} sub=${sub} fee=${fee} add=${add} inc=${inc} dec=${dec} pname=${pname} cust=${cust} user=${user} go=${go} clear=${() => setCart({})} reload=${loadShop} coupon=${coupon} setCoupon=${setCoupon} discount=${discount} spinDisc=${spinDisc} spinPct=${spinPct} walletUse=${walletUse} onOrdered=${() => { loadSpin(); loadWallet(); }} cbOn=${hasCB} cbSlots=${cbSlots} cbMin=${Number(cb.min_order) || 0} />`;
   } else {
     body = html`<${AccountView} t=${t} lang=${lang} setLang=${setLang} user=${user} cust=${cust} reloadCust=${() => loadCust(user)} settings=${settings} say=${say} pname=${pname} wish=${wish} onOrdered=${() => { loadSpin(); loadWallet(); loadShop(); }} setSel=${(id) => { setSel(id); setGalleryIndex(0); setLightboxOpen(false); window.scrollTo(0, 0); }} />`;
   }
 
-  const tabs = [['home', '⌂', t('Home', 'হোম')], ['categories', '▦', t('Categories', 'ক্যাটাগরি')], ['cart', '🛒', t('Cart', 'কার্ট')], ['account', '👤', t('Account', 'অ্যাকাউন্ট')]];
+  const tabs = [['home', '⌂', t('Home', 'হোম')], ['medicine', '💊', t('Medicine', 'ঔষধ')], ['citybazar', '🥬', t('City Bazar', 'সিটি বাজার')], ['account', '👤', t('Account', 'অ্যাকাউন্ট')]];
   const wa = normPhone(settings.whatsapp || '01577172585');
   return html`<div class="app">
     <header><div class="row between"><span class="logo">sun<b>city</b></span>
@@ -800,7 +861,8 @@ function App() {
       <div class="search-wrap"><label class="search">🔍<input value=${q} onInput=${(e) => { setQ(e.target.value); if (tab !== 'home') setTab('home'); setSel(null); }} placeholder=${t('Search products', 'পণ্য খুঁজুন')} /></label></div>
     <main>${loading ? html`<div><div class="sk" style="height:140px;border-radius:22px"></div><div class="row" style="margin:18px 0;gap:12px">${[1, 2, 3, 4].map((i) => html`<div class="sk" key=${i} style="width:68px;height:68px;border-radius:18px;flex:none"></div>`)}</div><div class="grid">${[1, 2, 3, 4].map((i) => html`<div class="sk" key=${i} style="height:200px"></div>`)}</div></div>` : loadErr ? html`<div class="err">${loadErr} <button onClick=${loadShop} style="text-decoration:underline">${t('Retry', 'আবার চেষ্টা')}</button></div>` : body}</main>
     <a class="wa" href=${'https://wa.me/88' + wa} target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
-    <nav><div>${tabs.map(([k, ic, l]) => html`<button key=${k} class=${!sel && tab === k ? 'on' : ''} onClick=${() => go(k)}><span class="i">${ic}</span>${l}${k === 'cart' && count > 0 ? html`<span class="badge">${count}</span>` : null}</button>`)}</div></nav>
+    ${count > 0 && tab !== 'cart' ? html`<button class="cartbar" onClick=${() => go('cart')}><span class="cb-th">${[...new Map(lines.map((l) => [l.id, l])).values()].map((l) => { const pr = prods.find((x) => x.id === l.id); return html`<span key=${l.id}><${Img} src=${pr ? (productImages(pr)[0] || pr.image_url) : ''} fallback=${'🛒'} /></span>`; })}</span><span class="cb-t"><b>${count} ${t('Items', 'আইটেম')}</b><i>৳${sub}</i></span><span class="cb-v">${t('View Cart', 'কার্ট দেখুন')} ›</span></button>` : null}
+    <nav><div>${tabs.map(([k, ic, l]) => html`<button key=${k} class=${!sel && (k === 'medicine' ? tab === 'categories' && catF === 'Medicine' : k === 'citybazar' ? tab === 'categories' && catF === 'City Bazar' : tab === k && !(tab === 'categories')) ? 'on' : ''} onClick=${() => go(k)}><span class="i">${ic}</span>${l}</button>`)}</div></nav>
     ${bell ? html`<div class="notif" onClick=${closeBell}><div class="npanel" onClick=${(e) => e.stopPropagation()}><div class="row between"><b style="font-size:17px">${t('Messages', 'বার্তা')}</b><button class="back" onClick=${closeBell}>${t('Close', 'বন্ধ')}</button></div>
       ${msgs.length === 0 ? html`<p class="muted" style="text-align:center">${t('No messages yet.', 'এখনও কোনো বার্তা নেই।')}</p>` : msgs.map((m) => html`<div class=${'nmsg' + (m.unread ? ' new' : '')} key=${m.id}>${m.title ? html`<b>${m.title}</b>` : null}<div style="white-space:pre-wrap">${m.body}</div><div class="muted">${fmtDate(m.created_at)}</div></div>`)}</div></div>` : null}
     ${spinOpen && offerOn ? html`<${SpinModal} t=${t} lang=${lang} offer=${offer} prior=${spinRec ? { pct: spinRec.pct, label: spinRec.label } : null} onClose=${() => setSpinOpen(false)} onSpin=${doSpin} />` : null}
@@ -831,7 +893,13 @@ function App() {
     ${toast ? html`<div class="toast">${toast}</div>` : null}</div>`;
 }
 
-function CartView({ t, lines, sub, fee, add, inc, dec, pname, cust, user, go, clear, reload, coupon, setCoupon, discount, spinDisc, spinPct, walletUse, onOrdered }) {
+function CbSlider({ imgs }) {
+  const ref = useRef(null); const [i, setI] = useState(0);
+  useEffect(() => { if (imgs.length < 2) return; const id = setInterval(() => { const el = ref.current; if (!el) return; const n = (Math.round(el.scrollLeft / el.clientWidth) + 1) % imgs.length; el.scrollTo({ left: n * el.clientWidth, behavior: 'smooth' }); }, 4000); return () => clearInterval(id); }, [imgs.length]);
+  return html`<div class="cbs-wrap"><div class="cbs" ref=${ref} onScroll=${(e) => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>${imgs.map((u, k) => html`<div class="cbs-i" key=${k}><${Img} src=${u} fallback=${null} /></div>`)}</div>${imgs.length > 1 ? html`<div class="cbs-d">${imgs.map((u, k) => html`<span key=${k} class=${k === i ? 'on' : ''}></span>`)}</div>` : null}</div>`;
+}
+function CartView({ t, lines, sub, fee, add, inc, dec, pname, cust, user, go, clear, reload, coupon, setCoupon, discount, spinDisc, spinPct, walletUse, onOrdered, cbOn, cbSlots, cbMin }) {
+  const [slot, setSlot] = useState('');
   const [step, setStep] = useState('cart');
   const [name, setName] = useState(''); const [phone, setPhone] = useState(''); const [addr, setAddr] = useState('');
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [done, setDone] = useState(null);
@@ -863,11 +931,14 @@ function CartView({ t, lines, sub, fee, add, inc, dec, pname, cust, user, go, cl
   async function removeCoupon() { setCoupon(null); setCcode(''); setCmsg(''); }
 
   async function place() {
-    setErr(''); setBusy(true);
+    setErr('');
+    if (cbOn && !slot) return setErr(t('Please choose a delivery slot', 'ডেলিভারির সময় বেছে নিন'));
+    if (cbOn && cbMin > 0 && sub < cbMin) return setErr(t('City Bazar minimum order is ৳', 'সিটি বাজারে ন্যূনতম অর্ডার ৳') + cbMin);
+    setBusy(true);
     const { data, error } = await sb.rpc('place_order', { 
       p_name: name, 
       p_phone: phone, 
-      p_address: addr, 
+      p_address: cbOn ? addr + '\n[Delivery slot: ' + slot + ']' : addr, 
       p_items: lines.map((l) => ({ id: l.id, qty: l.qty, v: l.v })), 
       p_source: (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) ? 'app' : 'web',
       p_coupon: coupon ? coupon.code : null
@@ -897,6 +968,7 @@ function CartView({ t, lines, sub, fee, add, inc, dec, pname, cust, user, go, cl
       <input class="in" placeholder=${t('Full name', 'পুরো নাম')} value=${name} onInput=${(e) => setName(e.target.value)} />
       <input class="in" placeholder="01XXXXXXXXX" inputMode="tel" value=${phone} onInput=${(e) => setPhone(e.target.value)} />
       <textarea class="in" rows="3" placeholder=${t('Full address', 'পূর্ণ ঠিকানা')} value=${addr} onInput=${(e) => setAddr(e.target.value)}></textarea>
+      ${cbOn ? html`<div style="margin-top:8px"><b style="font-size:13px">${t('City Bazar delivery slot', 'সিটি বাজার ডেলিভারির সময়')}</b><div class="chips" style="margin-top:6px">${cbSlots.map((x) => html`<button key=${x} class=${'chip' + (slot === x ? ' on' : '')} onClick=${() => setSlot(x)}>${x}</button>`)}</div></div>` : null}
       ${!user ? html`<div class="ok" style="background:var(--soft);color:var(--ink)">${t('Not signed in: this order will NOT show in My Orders. Sign in first to track every step.', 'সাইন ইন করা নেই: এই অর্ডার My Orders-এ দেখা যাবে না। প্রতিটি ধাপ দেখতে আগে সাইন ইন করুন।')}<button class="chip" style="margin-top:8px;display:block" onClick=${() => go('account')}>${t('Sign in / Create account', 'সাইন ইন / অ্যাকাউন্ট খুলুন')}</button></div>` : null}
       ${err ? html`<div class="err">${err}</div>` : null}
       <button class="btn" style="margin-top:10px" disabled=${busy} onClick=${place}>${busy ? '…' : t('Place order • Cash on delivery', 'অর্ডার করুন • ক্যাশ অন ডেলিভারি')}</button></div>`}</div>`;
