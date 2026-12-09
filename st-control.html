@@ -52,7 +52,7 @@ var $=function(i){return document.getElementById(i)},app=$("app"),tab="orders",c
 var STAT=["new","confirmed","packed","on_the_way","delivered","cancelled"];
 var T={
  products:{label:"Products",img:"image_url",order:["created_at",false],title:function(r){return r.name},sub:function(r){return "৳"+r.price+", "+(r.category||"no category")+", stock "+r.stock+(r.active?"":", hidden")+(r.from_main?", from main stock":"")},
-  f:[["name","Name","text"],["name_bn","Name in Bangla (optional)","text"],["description","Description (English)","textarea"],["description_bn","Description (বাংলা)","textarea"],["category","Category","cat"],["price","Price (৳)","number"],["old_price","Old price (৳)","number"],["stock","Stock (in pieces for medicines)","number"],["variants","Pack sizes","variants"],["section","City Bazar category (only for City Bazar products)","sec"],["fresh","Fresh today tag","bool0"],["out_today","Not available today (City Bazar)","bool0"],["image_url","Main photo (1000 x 1000, square)","file"],["gallery_images","Additional product photos (1000 x 1000, square)","multi"],["active","Show in shop","bool"]]},
+  f:[["name","Name","text"],["name_bn","Name in Bangla (optional)","text"],["description","Description (English)","textarea"],["description_bn","Description (বাংলা)","textarea"],["category","Category","cat"],["price","Price (৳)","number"],["old_price","Old price (৳)","number"],["stock","Stock (in pieces for medicines)","number"],["variants","Pack sizes","variants"],["section","Category inside Medicine / City Bazar (pick Category above first)","sec"],["fresh","Fresh today tag","bool0"],["out_today","Not available today (City Bazar)","bool0"],["image_url","Main photo (1000 x 1000, square)","file"],["gallery_images","Additional product photos (1000 x 1000, square)","multi"],["active","Show in shop","bool"]]},
  banners:{label:"Banners",img:"image_url",order:["sort",true],title:function(r){return r.title},sub:function(r){return r.subtitle||""},
   f:[["title","Title","text"],["subtitle","Subtitle","text"],["button_text","Button text","text"],["title_bn","Title in Bangla (optional)","text"],["subtitle_bn","Subtitle in Bangla (optional)","text"],["button_bn","Button text in Bangla (optional)","text"],["image_url","Photo (1400 x 600, wide 7:3, optional)","file"],["sort","Position","number"],["active","Show in shop","bool"]]},
  categories:{label:"Categories",img:"icon_url",order:["sort",true],title:function(r){return r.name},sub:function(r){return "Position "+r.sort},
@@ -86,7 +86,7 @@ function shell(){
 function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.2;o.start();setTimeout(function(){o.stop();a.close()},400)}catch(e){}}
 async function show(t){
  tab=t;var keys=["orders","returns","rx","products","banners","categories","offers"];
- var rs=await Promise.all([S.from("orders").select("id",{count:"exact",head:true}).eq("status","new"),S.from("categories").select("name").order("sort"),S.rpc("my_returns"),S.from("prescriptions").select("id",{count:"exact",head:true}).eq("status","pending"),S.from("settings").select("value").eq("key","city_bazar_page").maybeSingle()]);try{var cbv=rs[4].data&&rs[4].data.value;cbv=typeof cbv==="string"?JSON.parse(cbv):cbv;CBSEC=(cbv&&cbv.sections)||[]}catch(e){}newCount=rs[0].count||0;var rxCount=rs[3].count||0;var retCount=(rs[2].data||[]).filter(function(x){return x.status=="with_rider"}).length;cats=(rs[1].data||[]).map(function(x){return x.name});
+ var rs=await Promise.all([S.from("orders").select("id",{count:"exact",head:true}).eq("status","new"),S.from("categories").select("name").order("sort"),S.rpc("my_returns"),S.from("prescriptions").select("id",{count:"exact",head:true}).eq("status","pending"),S.from("settings").select("value").eq("key","city_bazar_page").maybeSingle(),S.from("settings").select("value").eq("key","medicine_page").maybeSingle()]);try{var mdv=rs[5].data&&rs[5].data.value;mdv=typeof mdv==="string"?JSON.parse(mdv):mdv;MEDSEC=(mdv&&mdv.sections)||[]}catch(e){}try{var cbv=rs[4].data&&rs[4].data.value;cbv=typeof cbv==="string"?JSON.parse(cbv):cbv;CBSEC=(cbv&&cbv.sections)||[]}catch(e){}newCount=rs[0].count||0;var rxCount=rs[3].count||0;var retCount=(rs[2].data||[]).filter(function(x){return x.status=="with_rider"}).length;cats=(rs[1].data||[]).map(function(x){return x.name});
  var nsl=$("nav").scrollLeft;$("nav").innerHTML=keys.map(function(k){return '<button data-t="'+k+'" class="'+(k==t?"on":"")+'">'+(k=="orders"?"Orders":k=="returns"?"Returns":k=="rx"?"Rx":k=="offers"?"Offers":T[k].label)+(k=="orders"&&newCount?'<span class="b">'+newCount+'</span>':"")+(k=="returns"&&retCount?'<span class="b">'+retCount+'</span>':"")+(k=="rx"&&rxCount?'<span class="b">'+rxCount+'</span>':"")+'</button>'}).join("");
  [].forEach.call($("nav").children,function(b){b.onclick=function(){show(b.dataset.t)}});$("nav").scrollLeft=nsl;var onb=$("nav").querySelector(".on");if(onb&&onb.scrollIntoView)onb.scrollIntoView({inline:"nearest",block:"nearest"});
  
@@ -183,12 +183,13 @@ async function offersTab(){
  MED=Object.assign({pharmacy:"",banner_on:true,title:"",title_bn:"",text:"",text_bn:"",image_url:""},mv||{});
  drawOffer()}
 var MED=null;
-function readMed(){if(!$("md_p")||!MED)return;MED.pharmacy=$("md_p").value.trim();MED.banner_on=$("md_on").checked;MED.title=$("md_t").value.trim();MED.title_bn=$("md_tb").value.trim();MED.text=$("md_x").value.trim();MED.text_bn=$("md_xb").value.trim()}
+function readMed(){if(!$("md_p")||!MED)return;MED.pharmacy=$("md_p").value.trim();MED.banner_on=$("md_on").checked;MED.title=$("md_t").value.trim();MED.title_bn=$("md_tb").value.trim();MED.text=$("md_x").value.trim();MED.text_bn=$("md_xb").value.trim();MED.sections=$("md_c").value.split(",").map(function(x){return x.trim()}).filter(Boolean)}
 function drawMed(){
  var el=$("medbox");if(!el||!MED)return;var m=MED;
  el.innerHTML='<div class="card"><b style="font-size:17px">💊 Medicine page</b><p class="mute">Set once. Customers see this on the Medicine category page. No need to write it for every medicine.</p>'
  +'<label>Pharmacy name (shown instead of "Categories")<input id="md_p" maxlength="80" placeholder="Pharmacy name" value="'+esc(m.pharmacy)+'"></label>'
  +'<label class="cb"><input type="checkbox" id="md_on"'+(m.banner_on?" checked":"")+'>Show Medicine banner</label>'
+ +'<label>Medicine categories (comma separated, e.g. Tablet, Syrup, Capsule, Injection)<input id="md_c" value="'+esc((m.sections||[]).join(", "))+'"></label>'
  +'<label>Banner title (English)<input id="md_t" maxlength="80" placeholder="Medicine Offer" value="'+esc(m.title)+'"></label>'
  +'<label>Banner title (বাংলা)<input id="md_tb" maxlength="80" placeholder="ঔষধ অফার" value="'+esc(m.title_bn)+'"></label>'
  +'<label>Banner text (English)<input id="md_x" maxlength="160" placeholder="Flat 25% OFF on your first order. Use code: HEALTH25" value="'+esc(m.text)+'"></label>'
@@ -204,12 +205,12 @@ function drawMed(){
   drawMed()};
  if($("md_imx"))$("md_imx").onclick=function(){readMed();MED.image_url="";drawMed()};
  $("md_save").onclick=async function(){readMed();var btn=this;btn.disabled=true;btn.textContent="Saving…";
-  var w=await S.from("settings").upsert({key:"medicine_page",value:JSON.stringify(MED)},{onConflict:"key"});
+  var w=await S.from("settings").upsert({key:"medicine_page",value:JSON.stringify(MED)},{onConflict:"key"});MEDSEC=MED.sections||[];
   btn.disabled=false;btn.textContent="Save Medicine page";
   if(w.error)return toast(w.error.message);
   toast("Medicine page saved")}}
 
-var CB=null,CBSEC=[];
+var CB=null,CBSEC=[],MEDSEC=[];
 function readCB(){if(!$("cb_t")||!CB)return;CB.banner_on=$("cb_on").checked;CB.title=$("cb_t").value.trim();CB.title_bn=$("cb_tb").value.trim();CB.text=$("cb_x").value.trim();CB.text_bn=$("cb_xb").value.trim();CB.min_order=Number($("cb_m").value)||0;CB.sections=$("cb_c").value.split(",").map(function(x){return x.trim()}).filter(Boolean);var sn=[].slice.call(document.querySelectorAll("[data-sn]")),so=[].slice.call(document.querySelectorAll("[data-son]"));CB.slots_all=sn.map(function(e,i){return{name:e.value.trim(),on:!!(so[i]&&so[i].checked)}}).filter(function(x){return x.name});CB.slots=CB.slots_all.filter(function(x){return x.on}).map(function(x){return x.name})}
 function drawCB(){
  var el=$("cbbox");if(!el||!CB)return;var m=CB;
@@ -373,6 +374,7 @@ function billSheet(x){
   if(r.error){toast(r.error.message);btn.disabled=false;btn.textContent="Send bill to customer";return}
   d.remove();toast("Bill sent to the customer");show("rx")}}
 
+function secList(cat){return (cat==="Medicine"?MEDSEC:cat==="City Bazar"?CBSEC:[]).slice()}
 function form(row,mainSel){
  var c=T[tab],d=document.createElement("div");d.className="sheet";
  d.innerHTML='<div class="panel"><b style="font-size:18px">'+(mainSel?"Arrange from main stock":(row?"Edit ":"Add ")+esc(c.label.toLowerCase()))+'</b>'+c.f.map(function(f){
@@ -384,13 +386,14 @@ function form(row,mainSel){
   else if(f[2]=="multi"){var oldImgs=row?(Array.isArray(row.images)?row.images.map(function(x){return typeof x==="string"?x:(x&& (x.url||x.image_url))}).filter(Boolean):Array.isArray(row.image_urls)?row.image_urls.filter(function(x){return typeof x==="string"}):[]):[];h='<label>'+f[1]+'<small class="mute">Select multiple photos at once. Existing photos are kept; new ones are added.</small>'+(oldImgs.length?'<div class="r" style="flex-wrap:wrap">'+oldImgs.map(function(u){return '<img class="th" style="width:64px;height:64px" src="'+esc(u)+'" alt="">' }).join("")+'</div>':'')+'<input type="file" accept="image/*" id="f_'+k+'" multiple></label>';}
   else if(f[2]=="bool0")h='<label class="cb"><input type="checkbox" id="f_'+k+'"'+(row&&v?" checked":"")+'>'+f[1]+'</label>';
   else if(f[2]=="bool")h='<label class="cb"><input type="checkbox" id="f_'+k+'"'+(!row||v?" checked":"")+'>'+f[1]+'</label>';
-  else if(f[2]=="sec"){var sl=CBSEC.slice();if(v&&sl.indexOf(v)<0)sl.push(v);h='<label>'+f[1]+'<select id="f_'+k+'"><option value="">None</option>'+sl.map(function(n){return '<option'+(n==v?" selected":"")+'>'+esc(n)+'</option>'}).join("")+'</select></label>'}
+  else if(f[2]=="sec"){var sl=secList(row&&row.category);if(v&&sl.indexOf(v)<0)sl.push(v);h='<label>'+f[1]+'<select id="f_'+k+'"><option value="">None</option>'+sl.map(function(n){return '<option'+(n==v?" selected":"")+'>'+esc(n)+'</option>'}).join("")+'</select></label>'}
   else if(f[2]=="cat")h='<label>'+f[1]+'<select id="f_'+k+'"><option value="">None</option>'+cats.map(function(n){return '<option'+(n==v?" selected":"")+'>'+esc(n)+'</option>'}).join("")+'</select></label>';
   else if(f[2]=="textarea")h='<label>'+f[1]+'<textarea id="f_'+k+'" rows="4">'+esc(v)+'</textarea></label>';
   else h='<label>'+f[1]+'<input id="f_'+k+'" type="'+f[2]+'" value="'+esc(v)+'"></label>';
   return h}).join("")+'<div class="r"><button class="btn sun" id="sv" style="flex:1">Save</button><button class="btn ghost" id="cx">Cancel</button>'+(row&&!row.from_main?'<button class="btn ghost bad" id="dl">Delete</button>':"")+'</div></div>';
  document.body.appendChild(d);
  $("cx").onclick=function(){d.remove()};
+ if($("f_category")&&$("f_section"))$("f_category").onchange=function(){var sel=$("f_section"),cur=sel.value,l=secList(this.value);sel.innerHTML="<option value=\"\">None</option>"+l.map(function(n){return"<option"+(n==cur?" selected":"")+">"+esc(n)+"</option>"}).join("")};
  if($("f_vadd")){$("f_vadd").onclick=function(){$("f_variants").insertAdjacentHTML("beforeend",vrow({}))};$("f_variants").onclick=function(ev){var b=ev.target.closest("[data-vx]");if(b)b.parentNode.remove()}}
  if(row&&row.from_main&&$("f_send"))$("f_send").onclick=async function(){var q=parseInt($("f_sendq").value,10);if(!(q>0))return toast("Enter the quantity");this.disabled=true;var x=await S.rpc("sc_send_stock",{p_shop:row.id,p_qty:q});if(x.error){toast(x.error.message);this.disabled=false;return}d.remove();toast("Sent. Shop stock is now "+x.data);show(tab)};
  if(row&&!row.from_main)$("dl").onclick=async function(){if(!confirm("Delete this permanently?"))return;var x=await S.from(tab).delete().eq("id",row.id);if(x.error)return toast(x.error.message);d.remove();show(tab)};
