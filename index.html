@@ -353,6 +353,17 @@ main{padding-bottom:150px!important}
 .am-im{height:70px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}.am-im img{width:100%;height:100%;object-fit:contain}
 .am-n{font-size:11.5px;font-weight:700;line-height:1.2;height:28px;overflow:hidden}.am-p{font-size:12.5px;font-weight:800}
 .am-b{height:28px;border-radius:8px;border:1.5px solid var(--orange);color:var(--orange);font-weight:800;font-size:12px;background:#fff}
+
+.off,.wish-btn.wb2,.quick-qty,header .pill{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.off{background:#fff!important}
+.search-wrap{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root:not([data-theme=dark]) .search-wrap{background:linear-gradient(180deg,var(--hm),var(--hl2))!important}
+nav{-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;background:rgba(255,255,255,.82)!important;background:color-mix(in srgb,var(--card) 82%,transparent)!important;will-change:transform}
+html{scroll-behavior:auto!important}
+
+nav,.cartbar{will-change:transform;backface-visibility:hidden}
+.card{contain:layout style}
+.product-row,.cats,.catrow{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 </style>
 </head>
 <body>
@@ -422,7 +433,7 @@ function groupOf(s) { return s === 'delivered' ? 'done' : s === 'cancelled' ? 'c
 
 function Img({ src, fallback }) {
   const [bad, setBad] = useState(false);
-  return src && !bad ? html`<img src=${src} loading="lazy" onError=${() => setBad(true)} alt="" />` : fallback;
+  return src && !bad ? html`<img src=${src} loading="lazy" decoding="async" onError=${() => setBad(true)} alt="" />` : fallback;
 }
 
 // ===== NEW: Stars component =====
@@ -788,12 +799,12 @@ function App() {
   const cbSlots = Array.isArray(cb.slots) ? cb.slots : ['Morning 9-12', 'Noon 12-3', 'Afternoon 3-6'];
   const cbSecs = (Array.isArray(cb.sections) && cb.sections.length) ? cb.sections : [...new Set(prods.filter((p) => p.category === 'City Bazar' && p.section).map((p) => p.section))];
   const cbImgs = (Array.isArray(cb.images) ? cb.images : (cb.image_url ? [cb.image_url] : [])).filter(Boolean);
-  const [phI, setPhI] = useState(0);
+  const phRef = useRef({ i: 0, names: [], pre: '' });
   const [sf, setSf] = useState(false);
   const [recent, setRecent] = useState(() => { try { return JSON.parse(localStorage.getItem('sc_recent') || '[]'); } catch (e) { return []; } });
   const saveRecent = (term) => { const v = (term || '').trim(); if (v.length < 2) return; const n = [v, ...recent.filter((x) => x.toLowerCase() !== v.toLowerCase())].slice(0, 5); setRecent(n); try { localStorage.setItem('sc_recent', JSON.stringify(n)); } catch (e) {} };
   const delRecent = (v) => { const n = v ? recent.filter((x) => x !== v) : []; setRecent(n); try { localStorage.setItem('sc_recent', JSON.stringify(n)); } catch (e) {} };
-  useEffect(() => { const id = setInterval(() => setPhI((x) => x + 1), 2600); return () => clearInterval(id); }, []);
+  useEffect(() => { const id = setInterval(() => { const r = phRef.current; if (!r.names.length) return; r.i++; const el = document.querySelector('.search input'); if (el && document.activeElement !== el) el.placeholder = r.pre + r.names[r.i % r.names.length]; }, 2600); return () => clearInterval(id); }, []);
   const hasCB = lines.some((l) => { const pr = prods.find((x) => x.id === l.id); return pr && pr.category === 'City Bazar'; });
   let med = {}; try { const mv = settings.medicine_page; med = (typeof mv === 'string' ? JSON.parse(mv) : mv) || {}; } catch (e) {}
   const medSecs = (Array.isArray(med.sections) && med.sections.length) ? med.sections : [...new Set(prods.filter((p) => p.category === 'Medicine' && p.section).map((p) => p.section))];
@@ -839,6 +850,7 @@ function App() {
   const sugCats = ql ? cats.filter((c) => ((c.name || '') + ' ' + (c.name_bn || '')).toLowerCase().includes(ql)).slice(0, 3) : [];
   const sugBody = ql ? (sugProds.length || sugCats.length ? html`${sugCats.map((c) => html`<button class="sg" key=${'c' + c.id} onClick=${() => { saveRecent(c.name); setQ(''); setSel(null); setCatF(c.name); setTab('categories'); setSf(false); window.scrollTo(0, 0); }}><span class="sg-i">▦</span><span class="sg-t">${c.name}<small>${t('Category', 'ক্যাটাগরি')}</small></span></button>`)}${sugProds.map((p) => html`<button class="sg" key=${p.id} onClick=${() => { saveRecent(pname(p)); setQ(''); setSel(p.id); setGalleryIndex(0); setLightboxOpen(false); setSf(false); window.scrollTo(0, 0); }}><span class="sg-im"><${Img} src=${productImages(p)[0] || p.image_url} fallback=${'🛍️'} /></span><span class="sg-t">${pname(p)}<small>${p.category || ''}</small></span><b>৳${hasV(p) ? (p.variants && p.variants[0] ? p.variants[0].price : p.price) : p.price}</b></button>`)}` : html`<div class="sg-e">${t('No match found', 'কিছু পাওয়া যায়নি')}</div>`) : (recent.length ? html`<div class="sg-h"><span>${t('Recent searches', 'সাম্প্রতিক সার্চ')}</span><button onClick=${() => delRecent(null)}>${t('Clear', 'মুছুন')}</button></div>${recent.map((r) => html`<div class="sg r" key=${r}><button class="sg-rb" onClick=${() => { setQ(r); if (tab !== 'home') setTab('home'); setSel(null); setSf(false); }}><span class="sg-i">⟲</span><span class="sg-t">${r}</span></button><button class="sg-x" aria-label=${t('Remove', 'সরান')} onClick=${() => delRecent(r)}>✕</button></div>`)}` : null);
   const phNames = prods.filter((p) => !p.out_today).slice(0, 14).map((p) => pname(p));
+  phRef.current.names = phNames; phRef.current.pre = t('Search ', 'খুঁজুন ');
   const productImages = (p) => [...new Set([
     ...(Array.isArray(p.images) ? p.images : []),
     ...(Array.isArray(p.image_urls) ? p.image_urls : []),
@@ -957,7 +969,7 @@ function App() {
     <header data-tone=${hdrTone}><div class="row between"><span class="logo">sun<b>city</b></span>
       <div class="row"><button class="pill bell" onClick=${openBell} aria-label=${t('Messages', 'বার্তা')}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${unread > 0 ? html`<span class="bbadge">${unread > 9 ? '9+' : unread}</span>` : null}</button>
         <button class="pill" onClick=${() => setDark(!dark)} aria-label="theme">${dark ? '☀' : '☾'}</button></div></div></header>
-      <div class="search-wrap" data-tone=${hdrTone}><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" style="flex:none;opacity:.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input value=${q} onFocus=${() => setSf(true)} onBlur=${() => setTimeout(() => setSf(false), 200)} onKeyDown=${(e) => { if (e.key === 'Enter') { saveRecent(q); e.target.blur(); } }} onInput=${(e) => { setQ(e.target.value); if (tab !== 'home') setTab('home'); setSel(null); }} placeholder=${phNames.length ? t('Search ', 'খুঁজুন ') + phNames[phI % phNames.length] : t('Search products', 'পণ্য খুঁজুন')} /></label>${sf ? html`<div class="sugg">${sugBody}</div>` : null}</div>
+      <div class="search-wrap" data-tone=${hdrTone}><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" style="flex:none;opacity:.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input value=${q} onFocus=${() => setSf(true)} onBlur=${() => setTimeout(() => setSf(false), 200)} onKeyDown=${(e) => { if (e.key === 'Enter') { saveRecent(q); e.target.blur(); } }} onInput=${(e) => { setQ(e.target.value); if (tab !== 'home') setTab('home'); setSel(null); }} placeholder=${phNames.length ? t('Search ', 'খুঁজুন ') + phNames[phRef.current.i % phNames.length] : t('Search products', 'পণ্য খুঁজুন')} /></label>${sf ? html`<div class="sugg">${sugBody}</div>` : null}</div>
     <main>${loading ? html`<div><div class="sk" style="height:140px;border-radius:22px"></div><div class="row" style="margin:18px 0;gap:12px">${[1, 2, 3, 4].map((i) => html`<div class="sk" key=${i} style="width:68px;height:68px;border-radius:18px;flex:none"></div>`)}</div><div class="grid">${[1, 2, 3, 4].map((i) => html`<div class="sk" key=${i} style="height:200px"></div>`)}</div></div>` : loadErr ? html`<div class="err">${loadErr} <button onClick=${loadShop} style="text-decoration:underline">${t('Retry', 'আবার চেষ্টা')}</button></div>` : body}</main>
     <a class="wa" href=${'https://wa.me/88' + wa} target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
     ${count > 0 && tab !== 'cart' ? html`<button class="cartbar" onClick=${() => go('cart')}><span class="cb-th">${[...new Map(lines.map((l) => [l.id, l])).values()].map((l) => { const pr = prods.find((x) => x.id === l.id); return html`<span key=${l.id}><${Img} src=${pr ? (productImages(pr)[0] || pr.image_url) : ''} fallback=${'🛒'} /></span>`; })}</span><span class="cb-t"><b>${count} ${t('Items', 'আইটেম')}</b><i>৳${sub}</i></span><span class="cb-v">${t('View Cart', 'কার্ট দেখুন')} ›</span></button>` : null}
