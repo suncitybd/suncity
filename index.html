@@ -277,6 +277,11 @@ main{padding-bottom:180px!important}
 .dots{margin-top:3px!important}.catrow{margin-top:2px!important}.cats{padding-bottom:0!important}.catrow>.cat .c{margin-bottom:4px}
 h3.sec{margin:8px 2px 6px!important;font-size:15px!important}h3.sec::before{height:14px!important}
 h3.sec button{font-size:10.5px!important;padding:2px 9px!important}
+
+.vadd{width:auto!important;min-width:84px;height:38px;padding:0 18px!important;border-radius:8px!important;font-size:14px!important;font-weight:800}
+.vstp{display:flex;align-items:center;justify-content:space-between;min-width:112px;height:38px;border-radius:8px;background:var(--orange);color:#fff;overflow:hidden}
+.vstp button{width:38px;height:38px;color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center}.vstp button:disabled{opacity:.4}
+.vstp b{color:#fff;font-size:15px;font-weight:800}
 </style>
 </head>
 <body>
@@ -743,7 +748,6 @@ function App() {
     const key = p.id + '~' + i;
     setCart({ ...cart, [key]: (cart[key] || 0) + 1 });
     flyToCart(el, productImages(p)[0] || p.image_url);
-    setVariantProduct(null);
   };
 
   const dec = (id) => { const n = (cart[id] || 0) - 1; const c = { ...cart }; if (n <= 0) delete c[id]; else c[id] = n; setCart(c); };
@@ -889,7 +893,7 @@ function App() {
                 <span class="muted">${pc} ${t('pcs', 'পিস')}</span>
                 <span style="color:var(--green);font-weight:700;margin-left:8px">৳${v.price}</span>
               </div>
-              <button class="btn" style="width:auto;padding:8px 20px;font-size:13px" disabled=${left < pc} onClick=${(e) => addVariant(variantProduct, i, e.currentTarget)}>${left < pc ? t('Out of stock', 'স্টক শেষ') : t('Add', 'যোগ করুন')}</button>
+              ${(cart[variantProduct.id + '~' + i] || 0) > 0 ? html`<div class="vstp"><button aria-label=${t('Decrease quantity', 'পরিমাণ কমান')} onClick=${() => dec(variantProduct.id + '~' + i)}>−</button><b>${cart[variantProduct.id + '~' + i]}</b><button aria-label=${t('Add one more', 'আরেকটা যোগ করুন')} disabled=${left < pc} onClick=${(e) => addVariant(variantProduct, i, e.currentTarget)}>+</button></div>` : html`<button class="btn vadd" disabled=${left < pc} onClick=${(e) => addVariant(variantProduct, i, e.currentTarget)}>${left < pc ? t('Out of stock', 'স্টক শেষ') : t('Add', 'যোগ করুন')}</button>`}
             </div>
           `; })}
         </div>
