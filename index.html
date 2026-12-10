@@ -364,6 +364,102 @@ html{scroll-behavior:auto!important}
 nav,.cartbar{will-change:transform;backface-visibility:hidden}
 .card{contain:layout style}
 .product-row,.cats,.catrow{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+
+.hlabel{font-size:16px;font-weight:800;color:#0b1f55;background:#fff;padding:7px 16px;border-radius:99px;box-shadow:0 3px 10px rgba(11,31,85,.14)}
+[data-theme=dark] .hlabel{background:rgba(255,255,255,.14);color:#fff}
+.search-wrap.solo{padding-top:12px!important}
+:root:not([data-theme=dark]) .search-wrap.solo{background:linear-gradient(180deg,var(--hl1),var(--hm))!important}
+nav.nav-c{width:auto!important;min-width:0}
+nav.nav-c div{grid-template-columns:auto!important;padding:6px 22px!important}
+.accb{margin:0 0 12px}.accb .cbs-wrap{margin-top:0}
+.accb-t{margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--card);font-weight:700;font-size:14px;line-height:1.45;text-align:center;box-shadow:0 2px 10px rgba(11,31,85,.08)}
+
+/* ===== tight layout pass ===== */
+main{padding:8px 10px 180px!important}
+header{padding-top:10px!important;padding-bottom:6px!important}
+.logo{font-size:26px!important}
+header .pill{width:38px!important;height:38px!important}
+.hlabel{font-size:15px!important;padding:6px 14px!important}
+.search{height:44px!important}
+.search-wrap{padding:0 12px 8px!important}
+.search-wrap.solo{padding-top:10px!important}
+.product-row,.chips,.catrow{margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}
+.product-row{padding-bottom:4px;gap:8px}
+.chips{margin-bottom:6px;padding-bottom:2px;padding-top:2px}
+.catrow{gap:8px!important;margin-top:8px!important;padding-bottom:0}
+.cat{flex:0 0 calc((100% - 24px)/4)!important}
+.cat .c{width:100%!important;height:auto!important;aspect-ratio:1/1;border-radius:16px!important;margin-bottom:4px!important;font-size:30px}
+.cat{font-size:11.5px}
+.bwrap{position:relative}
+.bwrap .dots{position:absolute;left:0;right:0;bottom:8px;margin:0!important}
+.bwrap .dots i{background:rgba(255,255,255,.55)}.bwrap .dots i.on{background:#fff}
+.bannerimg,.banner{border-radius:16px!important}
+h3.sec{margin:10px 0 6px!important;padding-left:10px!important;font-size:16px!important}
+h3.sec button{background:none!important;box-shadow:none!important;padding:0 4px!important;font-size:24px!important;line-height:1;color:var(--text,#0b1f55)!important;font-weight:700}
+.card{box-shadow:0 1px 3px rgba(11,31,85,.07)!important}
+.med-banner,.cb-banner{margin:0 0 6px!important;padding:14px 16px!important;min-height:0!important;border-radius:16px!important}
+.med-banner h2,.cb-banner h2{font-size:18px!important;max-width:100%!important}
+.med-banner p,.cb-banner p{margin:4px 0 0!important;font-size:12px!important}
+.phn{display:block;font-size:11px;font-weight:700;opacity:.85;margin-bottom:4px;letter-spacing:.2px}
+.med-upload{height:44px;margin:0 0 8px!important;width:100%;display:flex;align-items:center;justify-content:center;border-radius:12px!important}
+.cbs-wrap{margin-top:0!important;margin-bottom:6px}
+.grid{gap:8px!important}
+
+/* fix: category tiles share one scroll row */
+.catrow{overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;align-items:flex-start}
+.catrow::-webkit-scrollbar{display:none}
+.cats{display:contents!important}
+.catrow>.cat,.cats>.cat{flex:0 0 calc((100% - 24px)/4)!important;min-width:0}
+.cat .c{font-size:30px}
+
+/* ===== Amazon-style category cards ===== */
+.catrow{display:flex!important;gap:9px!important;overflow-x:auto!important;margin:8px -10px 0!important;padding:0 17px 0 17px!important;scroll-snap-type:x proximity;scrollbar-width:none}
+.catrow::-webkit-scrollbar{display:none}
+.cats{display:contents!important}
+.catc{flex:0 0 min(36.5vw,157px);aspect-ratio:134/178;border:1px solid #d5d9d9;border-radius:15px;background:var(--card,#fff);padding:10px 13px 0;display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden;scroll-snap-align:start;box-sizing:border-box}
+[data-theme=dark] .catc{border-color:var(--line)}
+.catc-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(14px,4.6vw,17px);font-weight:800;line-height:1.18;color:var(--text,#0b1f55);min-height:2.36em}
+.catc-i{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:2px -6px 4px;font-size:52px;overflow:hidden}
+.catc-i img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.sp-i{width:76px;height:76px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:40px}
+.search-wrap{padding-bottom:0!important}
+.bwrap{margin-top:0!important}
+.phn{display:none}
+.hlabel{max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===== Spin & Win: pinned premium card ===== */
+.catrow{overflow:visible!important;padding:0 0 0 17px!important;gap:9px!important}
+.catrow>.cats{display:flex!important;gap:9px;flex:1;min-width:0;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-right:17px}
+.catrow>.cats::-webkit-scrollbar{display:none}
+.catc.spin{flex:0 0 min(36.5vw,157px);position:relative;background:linear-gradient(155deg,#101c63 0%,#2438b8 58%,#4a5ff0 100%);border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 16px rgba(36,56,184,.28)}
+.catc.spin::after{content:"";position:absolute;inset:0;background:radial-gradient(110% 55% at 15% 0%,rgba(255,255,255,.30),transparent 58%);pointer-events:none}
+.catc.spin .catc-t{color:#fff;min-height:0;-webkit-line-clamp:1}
+.sp-s{display:block;font-size:11px;font-weight:800;color:#ffd978;margin-top:2px;letter-spacing:.2px}
+.catc.spin .catc-i{margin:4px -6px 6px}
+.wheel-w{position:relative;width:84px;height:84px;display:block;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
+.wheel-w::before{content:"";position:absolute;left:50%;top:-6px;transform:translateX(-50%);border-left:7px solid transparent;border-right:7px solid transparent;border-top:12px solid #ffd978;z-index:3;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.wheel{position:absolute;inset:0;border-radius:50%;border:4px solid #ffd978;box-sizing:border-box;background:repeating-conic-gradient(from 0deg,#ffffff 0 22.5deg,#5b7cff 22.5deg 45deg,#ffd978 45deg 67.5deg,#2b3fc7 67.5deg 90deg);animation:wheelspin 18s linear infinite;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 0 14px rgba(16,28,99,.35)}
+.hub{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffc93c 60%,#d99a0a);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:2}
+@keyframes wheelspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.wheel{animation:none}}
+.sp-badge{display:flex;flex-direction:column;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff3c4,#ffc93c 62%,#d99a0a);color:#101c63;box-shadow:0 6px 12px rgba(0,0,0,.3);border:3px solid #fff}
+.sp-badge b{font-size:22px;line-height:1}.sp-badge small{font-size:11px;font-weight:800}
+
+/* ===== floating Spin & Win ===== */
+.fab{position:fixed;z-index:35;width:56px;height:56px;transition:left .25s ease,top .25s ease;touch-action:none}
+.fab.dragging{transition:none}
+.fab-b{width:56px;height:56px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-tap-highlight-color:transparent}
+.wheel-w.sm{width:56px;height:56px}
+.wheel-w.sm::before{border-left-width:5px;border-right-width:5px;border-top-width:9px;top:-5px}
+.wheel-w.sm .wheel{border-width:3px}
+.wheel-w.sm .hub{width:16px;height:16px;margin:-8px 0 0 -8px;border-width:1.5px}
+.sp-badge.sm{width:56px;height:56px;border-width:2px}.sp-badge.sm b{font-size:15px}
+.fab-tip{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;background:#101c63;color:#fff;font-size:12px;font-weight:800;padding:6px 11px;border-radius:99px;box-shadow:0 6px 16px rgba(16,28,99,.35);animation:tipin .3s ease both}
+.fab-tip.r{right:64px}.fab-tip.l{left:64px}
+@keyframes tipin{from{opacity:0;transform:translateY(-50%) scale(.9)}to{opacity:1;transform:translateY(-50%) scale(1)}}
+.petal{position:absolute;left:50%;top:50%;width:9px;height:13px;margin:-6px 0 0 -4px;border-radius:70% 0 70% 0;opacity:0;pointer-events:none;animation:petal .75s ease-out forwards}
+@keyframes petal{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.6)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--d) * -1px)) rotate(200deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.petal{display:none}}
 </style>
 </head>
 <body>
@@ -793,6 +889,15 @@ function App() {
   const discount = coupon && sub >= (coupon.min_order || 0) ? Number(coupon.discount) : 0;
   let offer = null; try { const ov = settings.spin_offer; offer = typeof ov === 'string' ? JSON.parse(ov) : ov; } catch (e) {}
   const hdrTone = tab === 'categories' && catF === 'Medicine' ? 'med' : tab === 'categories' && catF === 'City Bazar' ? 'cb' : 'home';
+  const hdrMode = sel ? 'search' : tab === 'account' ? 'none' : tab === 'home' ? 'home' : (tab === 'categories' && catF === 'Medicine') ? 'med' : (tab === 'categories' && catF === 'City Bazar') ? 'cb' : 'search';
+  const isMainPage = !sel && (tab === 'home' || tab === 'account' || (tab === 'categories' && (catF === 'Medicine' || catF === 'City Bazar')));
+  const [navOpen, setNavOpen] = useState(false);
+  useEffect(() => { if (!navOpen) return; const id = setTimeout(() => setNavOpen(false), 4000); return () => clearTimeout(id); }, [navOpen]);
+  const navCollapsed = !isMainPage && !navOpen;
+  let ab = {}; try { const av = settings.account_banner; ab = (typeof av === 'string' ? JSON.parse(av) : av) || {}; } catch (e) {}
+  const abImgs = (Array.isArray(ab.images) ? ab.images : []).filter(Boolean);
+  const abText = (lang === 'BN' && ab.text_bn) || ab.text || '';
+  const accBanner = ab.on === false || (!abImgs.length && !abText) ? null : html`<div class="accb">${abImgs.length ? html`<${CbSlider} imgs=${abImgs} />` : null}${abText ? html`<div class="accb-t">${abText}</div>` : null}</div>`;
   const [secF, setSecF] = useState(null);
   useEffect(() => { setSecF(null); }, [catF]);
   let cb = {}; try { const cv = settings.city_bazar_page; cb = (typeof cv === 'string' ? JSON.parse(cv) : cv) || {}; } catch (e) {}
@@ -875,8 +980,8 @@ function App() {
     <div class="pb2">${p.fresh && p.stock > 0 ? html`<div class="fresh">🌿 ${t('Fresh today', 'আজকের তাজা')}</div>` : null}
       ${p.stock <= 0 ? html`<div class="low">${t('Out of stock', 'স্টক শেষ')}</div>` : null}</div>${p.stock <= 0 ? html`<button class="add off0" disabled>${t('Out of stock', 'স্টক শেষ')}</button>` : unitsInCart(p.id) > 0 ? html`<div class="stp">${hasV(p) ? html`<span class="stp-n">${unitsInCart(p.id)} ${t('in cart', 'কার্টে')}</span>` : html`<button aria-label=${t('Decrease quantity', 'পরিমাণ কমান')} onClick=${() => dec(p.id)}>−</button><b>${cart[p.id]}</b>`}<button aria-label=${t('Add to cart', 'কার্টে যোগ করুন')} disabled=${!hasV(p) && (cart[p.id] || 0) >= p.stock} onClick=${(e) => add(p, e.currentTarget)}>+</button></div>` : html`<button class="add" aria-label=${t('Add to cart', 'কার্টে যোগ করুন')} onClick=${(e) => add(p, e.currentTarget)}>${hasV(p) ? t('Select unit', 'সাইজ নির্বাচন') : html`<span class="bolt">⚡</span> ADD`}</button>`}</article>`;
 
-  const CatBubble = (c) => html`<button class="cat" key=${c.id} onClick=${() => { setCatF(c.name); go('categories'); }}>
-    <div class="c" style=${{ background: c.bg || '#fff' }}><${Img} src=${c.icon_url} fallback=${CAT_ICON[c.name] || '🛍️'} /></div><${CatLabel} text=${c.name} /></button>`;
+  const CatBubble = (c) => html`<button class="catc" key=${c.id} onClick=${() => { setCatF(c.name); go('categories'); }}>
+    <span class="catc-t">${c.name}</span><span class="catc-i"><${Img} src=${c.icon_url} fallback=${CAT_ICON[c.name] || '🛍️'} /></span></button>`;
 
   let body;
   const P = sel ? byId[sel] : null;
@@ -936,44 +1041,42 @@ function App() {
   } else if (tab === 'home') {
     const b = banners[bi % Math.max(banners.length, 1)];
     body = html`<div>
-      ${b ? html`<div>${b.image_url
+      ${b ? html`<div class="bwrap">${b.image_url
         ? html`<button class="bannerimg" aria-label=${(lang === 'BN' && b.title_bn) || b.title || 'Banner'} onClick=${() => { if (b.button_text || b.button_bn) { setCatF('All'); go('categories'); } }}><${Img} src=${b.image_url} fallback=${null} /></button>`
         : html`<div class="banner" style=${{ background: b.gradient || 'linear-gradient(135deg,#ff7a1a,#d63a1f)' }}>
           <h2>${(lang === 'BN' && b.title_bn) || b.title}</h2>${(b.subtitle || b.subtitle_bn) ? html`<p>${(lang === 'BN' && b.subtitle_bn) || b.subtitle}</p>` : null}
           ${(b.button_text || b.button_bn) ? html`<button class="bt" onClick=${() => { setCatF('All'); go('categories'); }}>${(lang === 'BN' && b.button_bn) || b.button_text}</button>` : null}</div>`}
         ${banners.length > 1 ? html`<div class="dots">${banners.map((_, i) => html`<i key=${i} class=${i === bi % banners.length ? 'on' : ''}></i>`)}</div>` : null}</div>` : null}
       ${!q && flashOn && prods.some((p) => p.flash && p.stock > 0) ? html`<section><h3 class="sec"><span>⚡ ${(lang === 'BN' && flash.title_bn) || flash.title || 'Flash Sale'}<${FlashTimer} endsAt=${flash.ends_at} onEnd=${() => setNowTs(Date.now())} /></span></h3><div class="product-row">${prods.filter((p) => p.flash && p.stock > 0).map((p) => Card(p, true))}</div></section>` : null}
-      <div class="catrow">${offerOn ? html`<button class="cat" key="spin" onClick=${() => { if (!user) { say(t('Sign in to spin', 'ঘোরাতে সাইন ইন করুন')); go('account'); return; } setSpinOpen(true); }}>
-        <div class="c" style=${{ background: 'linear-gradient(135deg,#FF6A00,#E5484D)', color: '#fff', opacity: spinRec && !(spinRec.pct > 0 && !spinRec.used) ? 0.6 : 1 }}>${spinRec && spinRec.pct > 0 && !spinRec.used ? html`<b style="font-size:17px">${spinRec.pct}%</b>` : '🎡'}</div><${CatLabel} text=${t('Spin & Win', 'স্পিন & উইন')} /></button>` : null}<div class="cats">${cats.map(CatBubble)}</div></div>
-      ${q ? html`<h3 class="sec">${t('Results', 'ফলাফল')} • ${filtered.length}</h3><div class="grid">${filtered.map((p) => Card(p))}</div>` : cats.map((c) => { const items = prods.filter((p) => p.category === c.name); return items.length ? html`<section key=${c.id}><h3 class="sec">${(lang === 'BN' && c.name_bn) || c.name}<button onClick=${() => { setCatF(c.name); go('categories'); }}>${t('See All', 'সব দেখুন')} ›</button></h3><div class="product-row">${items.map((p) => Card(p, true))}</div></section>` : null })}
+      <div class="catrow"><div class="cats">${cats.map(CatBubble)}</div></div>
+      ${q ? html`<h3 class="sec">${t('Results', 'ফলাফল')} • ${filtered.length}</h3><div class="grid">${filtered.map((p) => Card(p))}</div>` : cats.map((c) => { const items = prods.filter((p) => p.category === c.name); return items.length ? html`<section key=${c.id}><h3 class="sec">${(lang === 'BN' && c.name_bn) || c.name}<button onClick=${() => { setCatF(c.name); go('categories'); }}>›</button></h3><div class="product-row">${items.map((p) => Card(p, true))}</div></section>` : null })}
       ${!loading && prods.length === 0 && !loadErr ? html`<p class="muted" style="text-align:center">${t('No products yet.', 'এখনও কোনো পণ্য নেই।')}</p>` : null}</div>`;
   } else if (tab === 'categories') {
-    body = html`<div class=${catF === 'Medicine' ? 'med-theme' : ''}><h1 style="font-size:22px;margin:0 0 10px">${catF === 'Medicine' && med.pharmacy ? med.pharmacy : t('Categories', 'ক্যাটাগরি')}</h1>
-      <div class="chips">${catF === 'City Bazar' || catF === 'Medicine' ? ['All', ...(catF === 'Medicine' ? medSecs : cbSecs)].map((n) => html`<button key=${n} class=${'chip' + ((n === 'All' ? !secF : secF === n) ? ' on' : '')} onClick=${() => setSecF(n === 'All' ? null : n)}>${n === 'All' ? t('All', 'সব') : n}</button>`) : ['All', ...cats.map((c) => c.name)].map((n) => html`<button key=${n} class=${'chip' + (catF === n ? ' on' : '')} onClick=${() => setCatF(n)}>${n === 'All' ? t('All', 'সব') : n}</button>`)}</div>
+    body = html`<div class=${catF === 'Medicine' ? 'med-theme' : ''}>      ${(catF === 'City Bazar' || catF === 'Medicine') && !(catF === 'Medicine' ? medSecs : cbSecs).length ? null : html`<div class="chips">${catF === 'City Bazar' || catF === 'Medicine' ? ['All', ...(catF === 'Medicine' ? medSecs : cbSecs)].map((n) => html`<button key=${n} class=${'chip' + ((n === 'All' ? !secF : secF === n) ? ' on' : '')} onClick=${() => setSecF(n === 'All' ? null : n)}>${n === 'All' ? t('All', 'সব') : n}</button>`) : ['All', ...cats.map((c) => c.name)].map((n) => html`<button key=${n} class=${'chip' + (catF === n ? ' on' : '')} onClick=${() => setCatF(n)}>${n === 'All' ? t('All', 'সব') : n}</button>`)}</div>`}
       ${catF === 'Medicine' ? html`${med.banner_on === false ? null : med.image_url ? html`<div class="bannerimg" style="margin-top:12px"><${Img} src=${med.image_url} fallback=${null} /></div>` : html`<div class="med-banner" style="margin-top:12px"><h2>${(lang === 'BN' && med.title_bn) || med.title || t('Medicine Offer', 'ঔষধ অফার')}</h2><p>${(lang === 'BN' && med.text_bn) || med.text || t('Flat 25% OFF on your first order. Use code: HEALTH25', 'প্রথম অর্ডারে ২৫% ছাড়। ব্যবহার করুন: HEALTH25')}</p></div>`}<button class="med-upload" onClick=${openRx}>📷 ${t('Upload Rx', 'প্রেসক্রিপশন আপলোড')}</button>` : null}
       ${catF === 'City Bazar' ? html`${cb.banner_on === false ? null : cbImgs.length ? html`<${CbSlider} imgs=${cbImgs} />` : html`<div class="cb-banner" style="margin-top:12px"><h2>${(lang === 'BN' && cb.title_bn) || cb.title || t('City Bazar', 'সিটি বাজার')}</h2><p>${(lang === 'BN' && cb.text_bn) || cb.text || t('Fresh fish, meat and groceries at your door', 'তাজা মাছ, মাংস ও বাজার আপনার দরজায়')}</p></div>`}
-        <p class="muted" style="font-size:11px;margin:6px 0">⚖ ${t('Weight of fresh items may vary about ±5%.', 'তাজা পণ্যের ওজন ±৫% কম-বেশি হতে পারে।')}</p>
-        ${q ? null : secF ? html`<div><h3 class="sec">${secF}</h3><div class="grid">${filtered.filter((p) => (p.section || 'More') === secF).map(Card)}</div></div>` : [...new Set([...cbSecs, 'More'])].filter((sc) => filtered.some((p) => (p.section || 'More') === sc)).map((sc) => html`<section key=${sc}><h3 class="sec">${sc}<button onClick=${() => setSecF(sc)}>${t('View all', 'সব দেখুন')} ›</button></h3><div class="product-row">${filtered.filter((p) => (p.section || 'More') === sc).map((p) => Card(p, true))}</div></section>`)}` : null}
-      ${catF === 'City Bazar' && !q ? null : html`<h3 class="sec">${catF === 'All' ? t('All', 'সব') : catF} • ${(catF === 'Medicine' && secF ? filtered.filter((p) => p.section === secF) : filtered).length}</h3>
-      <div class="grid">${(catF === 'Medicine' && secF ? filtered.filter((p) => p.section === secF) : filtered).map(Card)}</div>`}
+        <p class="muted" style="font-size:10.5px;margin:4px 2px 0">⚖ ${t('Weight of fresh items may vary about ±5%.', 'তাজা পণ্যের ওজন ±৫% কম-বেশি হতে পারে।')}</p>
+        ${q ? null : secF ? html`<div><h3 class="sec">${secF}</h3><div class="grid">${filtered.filter((p) => (p.section || 'More') === secF).map(Card)}</div></div>` : [...new Set([...cbSecs, 'More'])].filter((sc) => filtered.some((p) => (p.section || 'More') === sc)).map((sc) => html`<section key=${sc}>${sc === 'More' ? null : html`<h3 class="sec">${sc}<button onClick=${() => setSecF(sc)}>›</button></h3>`}<div class="product-row">${filtered.filter((p) => (p.section || 'More') === sc).map((p) => Card(p, true))}</div></section>`)}` : null}
+      ${catF === 'City Bazar' && !q ? null : html`      <div class="grid">${(catF === 'Medicine' && secF ? filtered.filter((p) => p.section === secF) : filtered).map(Card)}</div>`}
       ${filtered.length === 0 ? html`<p class="muted" style="text-align:center">${t('No products here yet.', 'এখানে এখনও পণ্য নেই।')}</p>` : null}</div>`;
   } else if (tab === 'cart') {
     body = html`<${CartView} t=${t} lines=${lines} sub=${sub} fee=${fee} add=${add} inc=${inc} dec=${dec} pname=${pname} cust=${cust} user=${user} go=${go} clear=${() => setCart({})} reload=${loadShop} coupon=${coupon} setCoupon=${setCoupon} discount=${discount} spinDisc=${spinDisc} spinPct=${spinPct} walletUse=${walletUse} onOrdered=${() => { loadSpin(); loadWallet(); }} cbOn=${hasCB} cbSlots=${cbSlots} cbMin=${Number(cb.min_order) || 0} freeOver=${free} dcharge=${dc} sug=${sug} pimg=${productImages} />`;
   } else {
-    body = html`<${AccountView} t=${t} lang=${lang} setLang=${setLang} user=${user} cust=${cust} reloadCust=${() => loadCust(user)} settings=${settings} say=${say} pname=${pname} wish=${wish} onOrdered=${() => { loadSpin(); loadWallet(); loadShop(); }} setSel=${(id) => { setSel(id); setGalleryIndex(0); setLightboxOpen(false); window.scrollTo(0, 0); }} />`;
+    body = html`${accBanner}<${AccountView} t=${t} lang=${lang} setLang=${setLang} user=${user} cust=${cust} reloadCust=${() => loadCust(user)} settings=${settings} say=${say} pname=${pname} wish=${wish} onOrdered=${() => { loadSpin(); loadWallet(); loadShop(); }} setSel=${(id) => { setSel(id); setGalleryIndex(0); setLightboxOpen(false); window.scrollTo(0, 0); }} />`;
   }
 
   const tabs = [['home', '⌂', t('Home', 'হোম')], ['medicine', '💊', t('Medicine', 'ঔষধ')], ['citybazar', '🥬', t('City Bazar', 'সিটি বাজার')], ['account', '👤', t('Account', 'অ্যাকাউন্ট')]];
   const wa = normPhone(settings.whatsapp || '01577172585');
   return html`<div class="app">
-    <header data-tone=${hdrTone}><div class="row between"><span class="logo">sun<b>city</b></span>
-      <div class="row"><button class="pill bell" onClick=${openBell} aria-label=${t('Messages', 'বার্তা')}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${unread > 0 ? html`<span class="bbadge">${unread > 9 ? '9+' : unread}</span>` : null}</button>
-        <button class="pill" onClick=${() => setDark(!dark)} aria-label="theme">${dark ? '☀' : '☾'}</button></div></div></header>
-      <div class="search-wrap" data-tone=${hdrTone}><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" style="flex:none;opacity:.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input value=${q} onFocus=${() => setSf(true)} onBlur=${() => setTimeout(() => setSf(false), 200)} onKeyDown=${(e) => { if (e.key === 'Enter') { saveRecent(q); e.target.blur(); } }} onInput=${(e) => { setQ(e.target.value); if (tab !== 'home') setTab('home'); setSel(null); }} placeholder=${phNames.length ? t('Search ', 'খুঁজুন ') + phNames[phRef.current.i % phNames.length] : t('Search products', 'পণ্য খুঁজুন')} /></label>${sf ? html`<div class="sugg">${sugBody}</div>` : null}</div>
+    ${hdrMode === 'home' || hdrMode === 'med' || hdrMode === 'cb' ? html`<header data-tone=${hdrTone}><div class="row between"><span class="logo">sun<b>city</b></span>
+      ${hdrMode !== 'home' ? html`<span class="hlabel">${hdrMode === 'med' ? (med.pharmacy || t('Medicine', 'ঔষধ')) : t('City Bazar', 'সিটি বাজার')}</span>` : html`<div class="row"><button class="pill bell" onClick=${openBell} aria-label=${t('Messages', 'বার্তা')}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${unread > 0 ? html`<span class="bbadge">${unread > 9 ? '9+' : unread}</span>` : null}</button>
+        <button class="pill" onClick=${() => setDark(!dark)} aria-label="theme">${dark ? '☀' : '☾'}</button></div>`}</div></header>` : null}
+      ${hdrMode === 'none' ? null : html`<div class=${'search-wrap' + (hdrMode === 'search' ? ' solo' : '')} data-tone=${hdrTone}><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" style="flex:none;opacity:.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input value=${q} onFocus=${() => setSf(true)} onBlur=${() => setTimeout(() => setSf(false), 200)} onKeyDown=${(e) => { if (e.key === 'Enter') { saveRecent(q); e.target.blur(); } }} onInput=${(e) => { setQ(e.target.value); if (tab !== 'home') setTab('home'); setSel(null); }} placeholder=${phNames.length ? t('Search ', 'খুঁজুন ') + phNames[phRef.current.i % phNames.length] : t('Search products', 'পণ্য খুঁজুন')} /></label>${sf ? html`<div class="sugg">${sugBody}</div>` : null}</div>`}
     <main>${loading ? html`<div><div class="sk" style="height:140px;border-radius:22px"></div><div class="row" style="margin:18px 0;gap:12px">${[1, 2, 3, 4].map((i) => html`<div class="sk" key=${i} style="width:68px;height:68px;border-radius:18px;flex:none"></div>`)}</div><div class="grid">${[1, 2, 3, 4].map((i) => html`<div class="sk" key=${i} style="height:200px"></div>`)}</div></div>` : loadErr ? html`<div class="err">${loadErr} <button onClick=${loadShop} style="text-decoration:underline">${t('Retry', 'আবার চেষ্টা')}</button></div>` : body}</main>
     <a class="wa" href=${'https://wa.me/88' + wa} target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
     ${count > 0 && tab !== 'cart' ? html`<button class="cartbar" onClick=${() => go('cart')}><span class="cb-th">${[...new Map(lines.map((l) => [l.id, l])).values()].map((l) => { const pr = prods.find((x) => x.id === l.id); return html`<span key=${l.id}><${Img} src=${pr ? (productImages(pr)[0] || pr.image_url) : ''} fallback=${'🛒'} /></span>`; })}</span><span class="cb-t"><b>${count} ${t('Items', 'আইটেম')}</b><i>৳${sub}</i></span><span class="cb-v">${t('View Cart', 'কার্ট দেখুন')} ›</span></button>` : null}
-    <nav><div>${tabs.map(([k, ic, l]) => html`<button key=${k} class=${!sel && (k === 'medicine' ? tab === 'categories' && catF === 'Medicine' : k === 'citybazar' ? tab === 'categories' && catF === 'City Bazar' : tab === k && !(tab === 'categories')) ? 'on' : ''} onClick=${() => go(k)}><span class="i">${ic}</span>${l}</button>`)}</div></nav>
+    ${offerOn && tab === 'home' && !sel && !sf ? html`<${SpinFab} onOpen=${() => { if (!user) { say(t('Sign in to spin', 'ঘোরাতে সাইন ইন করুন')); go('account'); return; } setSpinOpen(true); }} pct=${spinRec && spinRec.pct > 0 && !spinRec.used ? spinRec.pct : 0} hint=${t('Win a discount', 'ছাড় জিতুন')} />` : null}
+    <nav class=${navCollapsed ? 'nav-c' : ''}><div>${(navCollapsed ? tabs.slice(0, 1) : tabs).map(([k, ic, l]) => html`<button key=${k} class=${!sel && (k === 'medicine' ? tab === 'categories' && catF === 'Medicine' : k === 'citybazar' ? tab === 'categories' && catF === 'City Bazar' : tab === k && !(tab === 'categories')) ? 'on' : ''} onClick=${() => { if (navCollapsed) { setNavOpen(true); } else { setNavOpen(false); go(k); } }}><span class="i">${ic}</span>${l}</button>`)}</div></nav>
     ${bell ? html`<div class="notif" onClick=${closeBell}><div class="npanel" onClick=${(e) => e.stopPropagation()}><div class="row between"><b style="font-size:17px">${t('Messages', 'বার্তা')}</b><button class="back" onClick=${closeBell}>${t('Close', 'বন্ধ')}</button></div>
       ${msgs.length === 0 ? html`<p class="muted" style="text-align:center">${t('No messages yet.', 'এখনও কোনো বার্তা নেই।')}</p>` : msgs.map((m) => html`<div class=${'nmsg' + (m.unread ? ' new' : '')} key=${m.id}>${m.title ? html`<b>${m.title}</b>` : null}<div style="white-space:pre-wrap">${m.body}</div><div class="muted">${fmtDate(m.created_at)}</div></div>`)}</div></div>` : null}
     ${spinOpen && offerOn ? html`<${SpinModal} t=${t} lang=${lang} offer=${offer} prior=${spinRec ? { pct: spinRec.pct, label: spinRec.label } : null} onClose=${() => setSpinOpen(false)} onSpin=${doSpin} />` : null}
@@ -1004,6 +1107,29 @@ function App() {
     ${toast ? html`<div class="toast">${toast}</div>` : null}</div>`;
 }
 
+function SpinFab({ onOpen, pct, hint }) {
+  const SIZE = 56, M = 8;
+  const [pos, setPos] = useState(() => { try { const v = JSON.parse(localStorage.getItem('sc_fab') || 'null'); if (v && typeof v.y === 'number') return v; } catch (e) {} return { side: 'r', y: 0.52 }; });
+  const [drag, setDrag] = useState(null);
+  const [petals, setPetals] = useState([]);
+  const [tip, setTip] = useState(true);
+  const st = useRef({});
+  useEffect(() => { const id = setTimeout(() => setTip(false), 4000); return () => clearTimeout(id); }, []);
+  const W = window.innerWidth, H = window.innerHeight;
+  const clampY = (y) => Math.min(H - SIZE - 96, Math.max(72, y));
+  const left = drag ? drag.x : (pos.side === 'l' ? M : W - SIZE - M);
+  const top = drag ? drag.y : clampY(pos.y * H);
+  const side = drag ? (drag.x + SIZE / 2 < W / 2 ? 'l' : 'r') : pos.side;
+  const burst = () => { const cols = ['#ffffff', '#ffd978', '#9db4ff']; setPetals(Array.from({ length: 8 }, (_, i) => ({ id: i, a: i * 45 + Math.round(Math.random() * 18), d: 36 + Math.round(Math.random() * 16), c: cols[i % 3] }))); setTimeout(() => setPetals([]), 800); };
+  const down = (e) => { const r = e.currentTarget.getBoundingClientRect(); st.current = { sx: e.clientX, sy: e.clientY, moved: false, ox: e.clientX - r.left, oy: e.clientY - r.top }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} };
+  const move = (e) => { const s = st.current; if (s.sx === undefined) return; if (!s.moved && Math.hypot(e.clientX - s.sx, e.clientY - s.sy) < 6) return; s.moved = true; setTip(false); setDrag({ x: Math.min(W - SIZE - M, Math.max(M, e.clientX - s.ox)), y: clampY(e.clientY - s.oy) }); };
+  const up = () => { const s = st.current; if (s.sx === undefined) return; if (s.moved) { if (drag) { const np = { side: drag.x + SIZE / 2 < W / 2 ? 'l' : 'r', y: drag.y / H }; setPos(np); try { localStorage.setItem('sc_fab', JSON.stringify(np)); } catch (x) {} } setDrag(null); } else { burst(); setTimeout(onOpen, 380); } st.current = {}; };
+  return html`<div class=${'fab' + (drag ? ' dragging' : '')} style=${{ left: left + 'px', top: top + 'px' }}>
+    <button class="fab-b" aria-label="Spin & Win" onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${() => { st.current = {}; setDrag(null); }}>${pct > 0 ? html`<span class="sp-badge sm"><b>${pct}%</b></span>` : html`<span class="wheel-w sm"><span class="wheel"></span><span class="hub"></span></span>`}</button>
+    ${tip && !drag ? html`<span class=${'fab-tip ' + side}>${hint}</span>` : null}
+    ${petals.map((p) => html`<i class="petal" key=${p.id} style=${{ '--a': p.a + 'deg', '--d': p.d, background: p.c }}></i>`)}
+  </div>`;
+}
 function CatLabel({ text }) {
   const r = useRef(null), i = useRef(null);
   useEffect(() => { const a = r.current, b = i.current; if (!a || !b) return; b.classList.remove('mq'); const d = b.scrollWidth - a.clientWidth; if (d > 2) { b.style.setProperty('--d', -d + 'px'); b.style.animationDuration = Math.max(3, d / 14 + 2) + 's'; b.classList.add('mq'); } }, [text]);
